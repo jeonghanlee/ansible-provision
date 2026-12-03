@@ -17,13 +17,13 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/ansible-provision, GitHub milestone Backlog
 
-Next session entry point: Review the prepared M7 issue body and complete separately authorized repository publication and issue readback/closure.
+Next session entry point: Check the remaining external prerequisites G1 and G2. M1 and M2 are Blocked, M3 remains Deferred under D2, and no milestone is Ready.
 
-Remaining work: 7 milestones. Status tally: 2 Blocked, 1 Deferred and 4 In progress. Two external gates are Open. Backlog contains no unassigned work. M5 / T1–T2 and M6 / T1–T4 passed. Their verification records await repository landing, and M7 owns closure of issue #54.
+Remaining work: 3 of 7 milestones. Status tally: 4 Complete, 2 Blocked and 1 Deferred. Two external gates are Open. Backlog contains no unassigned work. M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified.
 
 Accepted ETL scheduler, journal recording and buffer functionality remains
-supported by its recorded evidence. The outstanding tooling work concerns its
-own completion criteria. Historical raw inputs that cannot be obtained retain
+supported by its recorded evidence. The completed tooling work retains its
+own completion criteria and evidence. Historical raw inputs that cannot be obtained retain
 their recorded unknown or Incomplete outcomes.
 
 ## Milestone
@@ -35,10 +35,10 @@ their recorded unknown or Incomplete outcomes.
 | Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | Blocked | No | G1, D1 | Both acquisition paths meet the retained installation and idempotency contract against the delivered baseline; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
 | Provisioning | M2 | Complete SQLite installation on the existing server | Milestone | Blocked | No | G2, D1 | Actual server installation, SQLite, IOC retrieval, restart and reapply checks pass; [detail](#m2---complete-sqlite-installation-on-the-existing-server) |
 | EPICS | M3 | Unify the EPICS-env release selector | Milestone | Deferred | No | D2 | Both roles and provenance use the effective selected release, including overrides; [detail](#m3---unify-the-epics-env-release-selector) |
-| Tools | M4 | Resolve final-record coverage after normal shutdown | Milestone | In progress | No | D1, D4, D6 | The declared final-record and identity checks have retained evidence and the shared issue closure is verified; [detail](#m4---resolve-final-record-coverage-after-normal-shutdown) |
-| Tools | M5 | Verify collection during source-store deletion | Milestone | In progress | No | D4, D7 | Actual deletion overlaps collection, native sizes and status are preserved, and retained-output evaluation agrees; [detail](#m5---verify-collection-during-source-store-deletion) |
-| Tools | M6 | Verify accumulation, restart and live measurement overlap | Milestone | In progress | No | D1, D4 | Remaining real measurement regressions have process-bound inputs, observed request intervals and native outcomes; [detail](#m6---verify-accumulation-restart-and-live-measurement-overlap) |
-| Tools | M7 | Reconcile ETL tooling evidence and close the consolidated issue | Milestone | In progress | No | M4, M5, M6, D1, D4, D5, D6 | Every surviving #54 criterion has evidence or a dated disposition, published content agrees, and closure is verified; [detail](#m7---reconcile-etl-tooling-evidence-and-close-the-consolidated-issue) |
+| Tools | M4 | Resolve final-record coverage after normal shutdown | Milestone | Complete | No | D1, D4, D6 | The declared final-record and identity checks have retained evidence and the shared issue closure is verified; [detail](#m4---resolve-final-record-coverage-after-normal-shutdown) |
+| Tools | M5 | Verify collection during source-store deletion | Milestone | Complete | No | D4, D7 | Actual deletion overlaps collection, native sizes and status are preserved, and retained-output evaluation agrees; [detail](#m5---verify-collection-during-source-store-deletion) |
+| Tools | M6 | Verify accumulation, restart and live measurement overlap | Milestone | Complete | No | D1, D4 | Remaining real measurement regressions have process-bound inputs, observed request intervals and native outcomes; [detail](#m6---verify-accumulation-restart-and-live-measurement-overlap) |
+| Tools | M7 | Reconcile ETL tooling evidence and close the consolidated issue | Milestone | Complete | No | M4, M5, M6, D1, D4, D5, D6 | Every surviving #54 criterion has evidence or a dated disposition, published content agrees, and closure is verified; [detail](#m7---reconcile-etl-tooling-evidence-and-close-the-consolidated-issue) |
 | Gate | G1 | Deliver the Archiver middleware baseline | External gate | Open | No | | cloud-provision delivers its middleware baseline and provisionable verification environment; [detail](#g1---deliver-the-archiver-middleware-baseline) |
 | Gate | G2 | Prepare and approve the existing server | External gate | Open | No | | Server owner confirms the proxy settings and installation approval; [detail](#g2---prepare-and-approve-the-existing-server) |
 
@@ -258,13 +258,13 @@ Deferred under D2.
 Origin: 6bf1b9d / M4
 Identity History: none
 GitHub Issue: #54, https://github.com/jeonghanlee/ansible-provision/issues/54
-Status: In progress
+Status: Complete
 
 ##### Summary
 
 The 7200-second shortened observation and five stopped-collector calls supply
 the technical evidence for D6, including exact application-log restoration.
-Publication and closure of the shared issue remain pending under M7.
+M7 verified the shared issue's final published body and closed state.
 
 ##### Scope
 
@@ -326,15 +326,17 @@ with its disk and evidence retained.
 ##### Closure Evidence
 
 D6 resolves source #46's final-record criterion. M4 / T1–T3 establish the
-agreed technical scope and feed the M7 issue update. M4 remains In progress
-through publication and closure of the shared issue.
+agreed technical scope. The verification record landed in
+`d700aafc7080ec4400af6f60c26152cc60832118`. M7 / T2–T3 verified the final
+published body and closed/completed state of #54 at 2026-12-03T02:00:30Z.
+M7 Closure Evidence records the shared final body hash and native readback.
 
 #### M5 - Verify collection during source-store deletion
 
 Origin: 6bf1b9d / M5
 Identity History: none
 GitHub Issue: #54, https://github.com/jeonghanlee/ansible-provision/issues/54
-Status: In progress
+Status: Complete
 
 ##### Summary
 
@@ -405,9 +407,10 @@ remains narrower evidence than these actual-command results.
 
 ##### Closure Evidence
 
-All three M5 technical criteria passed. The verification record awaits
-repository landing, and M7 owns reconciliation and closure of the shared issue
-#54. Status remains In progress until those completion conditions are met.
+All three M5 technical criteria passed. The verification record landed in
+`d700aafc7080ec4400af6f60c26152cc60832118`. M7 / T2–T3 verified the final
+published body and closed/completed state of #54 at 2026-12-03T02:00:30Z.
+M7 Closure Evidence records the shared final body hash and native readback.
 The dedicated guest was normally shut down after evidence transfer. Its disk,
 definition, reservation and evidence were retained. The provider's completed
 notice and an independent read-only hypervisor query confirmed shutdown.
@@ -419,12 +422,13 @@ state output in `vm-closure.json`.
 Origin: 6bf1b9d / M6
 Identity History: none
 GitHub Issue: #54, https://github.com/jeonghanlee/ansible-provision/issues/54
-Status: In progress
+Status: Complete
 
 ##### Summary
 
-Complete the real measurement regressions still outstanding after retained
-reporting, query-bound verification and retained pass-overlap checks.
+The real measurement regressions establish accumulation, process restart and
+live request/pass-completion overlap alongside the retained-report and
+query-bound evidence.
 
 ##### Scope
 
@@ -803,16 +807,17 @@ The private evidence is `work/m6-t3-full-sample-gate-20261201T210607Z/`.
 
 All four M6 verification labels have Passed evidence. The timed T3
 observation established the required full-sample live overlap and
-independent reconciliation. M6 remains In progress pending landing of its
-canonical verification record. D1 assigns consolidated issue #54 closure
-to M7.
+independent reconciliation. The verification record landed in
+`d700aafc7080ec4400af6f60c26152cc60832118`. M7 / T2–T3 verified the final
+published body and closed/completed state of #54 at 2026-12-03T02:00:30Z.
+M7 Closure Evidence records the shared final body hash and native readback.
 
 #### M7 - Reconcile ETL tooling evidence and close the consolidated issue
 
 Origin: 6bf1b9d / M7
 Identity History: none
 GitHub Issue: #54, https://github.com/jeonghanlee/ansible-provision/issues/54
-Status: In progress
+Status: Complete
 
 ##### Summary
 
@@ -839,7 +844,7 @@ Out of scope: duplicate execution of child checks and unavailable historical inp
 - [x] Completed independence, fault, lifecycle, reporting and preservation results are accounted for at their actual scope.
 - [x] M4, M5 and M6 completion/disposition agrees with their evidence and the corresponding issue criteria.
 - [x] Source identity, unsuccessful original outcomes and accepted product results remain traceable.
-- [ ] Published issue content matches the canonical results and its final closed state is read back.
+- [x] Published issue content matches the canonical results and its final closed state is read back.
 
 ##### Dependencies And Decisions
 
@@ -853,7 +858,7 @@ Out of scope: duplicate execution of child checks and unavailable historical inp
 
 Plan Status: accepted
 Plan Acceptance: 2026-12-02 for evidence accounting and preparation of the complete issue body under the plan below.
-Implementation Authorization: 2026-12-02 for local evidence reconciliation and issue-body preparation. Repository publication and GitHub changes use their separately delegated operations.
+Implementation Authorization: 2026-12-02 for local evidence reconciliation and issue-body preparation; 2026-12-03 UTC for the reviewed #54 body publication, closure and final readback. Repository operations retain their separate authority.
 Superseded Plan Artifacts: repeated collection-parent, evaluation-parent and group accounting lists.
 
 The 2026-10-24 evidence-first acceptance and 2026-11-26 authorization for
@@ -883,7 +888,8 @@ evidence accounting cover the comparisons already recorded below.
 | T1 | 2026-12-02T21:45:14.822515+00:00 | Current GitHub body, the checksum-verified earlier reporting draft, canonical decisions and original M4–M6 evidence | Passed for evidence accounting | All 81 identities are accounted for. The prepared body has 71 verified, nine unchanged D5 retirements and one publication/closure condition pending. Fourteen checkbox states change. D6 changes source #46 criterion 2 wording; the other 80 criterion texts remain identical. Fresh hash checks verified all 572 M4 archive members, 344 M5 frozen members and 1,644 M6 observation plus 43 tool members. The report SHA-256 matches its recorded verification. The five original stopped-collector results retain intact status 0 and four expected status-1 refusals. Original Failed/Incomplete measurement and rehearsal results remain recorded. |
 | T2 | 2026-11-27T07:03:24Z | GitHub REST issue readback | Prior publication confirmed | #54 is open with `enhancement`, milestone `Backlog`, assignee `jeonghanlee` and update time 2026-11-26T23:29:05Z. The body has 57 verified, nine retired and 15 unchecked conditions. SHA256 `2ce80e0156f154ee92c2e42497c2429f4177b2bfe35a491cbd608f4082198d8c` matches the prior readback. Recheck `repos/jeonghanlee/ansible-provision/issues/54` via `gh api`. |
 | T2 | 2026-12-02T21:41:20.163453058+00:00 | GitHub REST issue readback | Pending publication; live state rechecked | The current body and metadata match the prior publication. The new prepared body awaits publication and exact body/metadata readback. |
-| T3 | Not run | GitHub | Pending | Final closure depends on evidence or a dated disposition for the remaining criteria. |
+| T2 | 2026-12-03T02:00:30Z | Authenticated GitHub CLI and native REST readback | Passed | The close-ready body matched its saved bytes before closure. The final published body matched `work/issue-54-closed-body.md` exactly, SHA-256 `1d706b3a08f9eb797fe9fe28170071be734a10eb65b99534a3431c8a551b7454`. All 81 condition identities, 72 verified conditions, nine unchanged retirements, zero pending conditions and unchanged metadata were confirmed. |
+| T3 | 2026-12-03T02:00:30Z | Native GitHub REST readback after closure and final body update | Passed | #54 is closed with state reason completed and closure time 2026-12-03T01:59:03Z. Final update time is 2026-12-03T02:00:11Z. The final body records the observed closure and verification commit `d700aafc7080ec4400af6f60c26152cc60832118`. The final native response is `work/issue-54-final-readback.json`. |
 
 The earlier reporting draft is `work/issue-54-reporting-body.md` (SHA256
 `8038c6af56e4d819dbdb6c9f990ab8fb94759e03bb05f25b6860bf93f35794cd`). It
@@ -895,7 +901,7 @@ retained ETL measurements and process identities`. The older report and
 later recorded retrieval bounds are identified in M6.
 
 Source #34's final/post-stop capture, identity, repeat refusal and restoration
-criterion is also ready for publication. M4 / T1 and T2 cover the capture and
+criterion is included in the final publication. M4 / T1 and T2 cover the capture and
 five stopped-collector calls. The five retained case input, result and
 restoration records match the manifest hashes. The original log SHA256,
 device and inode match the restoration record in each case. M4 / T3 supplies
@@ -912,9 +918,9 @@ default-case results are in
 `work/m38-t56-fresh-20261119/failing/recipient/result.json` and
 `work/m38-t6-20261123/changed/recipient/result.json`.
 Normal-finish and independent-recipient results retain the original native
-Incomplete outcome for the default/failing case. The open prose about default
-normal-finish cases is stale. Interruption, worker failure and timeout appear
-in summary prose. Source #40's verified terminal
+Incomplete outcome for the default/failing case. The earlier prose about default
+normal-finish cases was stale. Interruption, worker failure and timeout appeared
+in the prior summary prose. Source #40's verified terminal
 cases cover the recorded evaluator interruption, exception and concurrent
 requests. Any broader lifecycle claim needs an explicit scope disposition
 before it can justify another runtime check.
@@ -925,10 +931,10 @@ criteria have recorded passing bounded results in commits `b8d70e8` and
 `work/m47-retirement-20261110/publication.json`.
 Completed scope and optional/unexecuted coverage are retained in History.
 
-The 2026-12-02 account supports 71 verified conditions and the nine unchanged
-D5 retirements. One consolidated close-precondition check remains pending.
-The live issue still has its earlier 57 verified, nine retired and 15 open
-states. The following fourteen state changes are supported for the prepared
+The 2026-12-02 account supported 71 verified conditions and the nine unchanged
+D5 retirements, with one consolidated close-precondition check pending.
+At that checkpoint, the live issue had 57 verified, nine retired and 15 open
+states. The following fourteen state changes supported the prepared
 body; criterion numbers include every original condition in its source section.
 
 | Original Condition | Evidence And Accepted Boundary |
@@ -947,29 +953,51 @@ body; criterion numbers include every original condition in its source section.
 The complete per-condition comparison is
 `work/m7-reconcile-20261202-u2Fy0B/criteria-account.json`.
 `evidence-integrity.json` records the fresh membership/hash checks and all five
-native stopped-collector results. The current issue response, read time,
+native stopped-collector results. That checkpoint's issue response, read time,
 metadata and body identity are retained in that private directory.
 The original reporting draft still matches its recorded SHA-256 and changes
 exactly three original checkbox states, for source #35 criterion 8 and source
 #48 criteria 1 and 2.
 
-The prepared public body is `work/issue-54-final-body-20261202.md`, SHA-256
+The earlier prepared public body is `work/issue-54-final-body-20261202.md`, SHA-256
 `1f327d71b82897d8b1827e3b58c428562cbdfc902a42a9206f2182fe6e3d51ff`.
 It contains the complete original condition set and the scoped D6 wording
 change. Stale default-case and measurement statements are updated to their
 actual completed results. The historical broader lifecycle matrix remains
 unselected; completed source #40 terminal checks retain their bounded scope.
 Title, label, GitHub milestone and assignee are retained from the live issue.
-Publication, exact readback and actual closure remain pending. Steps 5 and 6
-define the close-ready and final body versions and their required readbacks.
+Steps 5 and 6 produced the separate close-ready and final body versions.
+The final publication contains 72 verified conditions, the nine unchanged
+D5 retirements and zero pending conditions. T2 and T3 record exact final
+body comparison and the observed closed state.
 
 ##### Closure Evidence
 
-Issue #54 remains open. The prepared body has fourteen supported checkbox
-updates and the unchanged nine dated retirements. M7 / T1 is complete at the
-accounting scope. M7 / T2 and T3 await repository landing, separately authorized
-issue publication and actual state readback. M4–M7 remain In progress until
-their landing and shared issue completion conditions are met.
+The verification record landed on `origin/master` in
+`d700aafc7080ec4400af6f60c26152cc60832118`. The successful fetch and changed-path
+comparison at 2026-12-03T01:21:43Z found identical HEAD/upstream commit IDs and
+the same Git blob `40d219815f932f9a6635b119671b942b13783c19` for this record.
+
+The close-ready body was published and matched its saved bytes at
+2026-12-03T01:58:50Z, SHA-256
+`19f17a30b9d4185693f26943d59d0d3f33e2b5faf5aac4c1d069542026707391`.
+Native GitHub readback confirmed #54 closed/completed at
+2026-12-03T01:59:03Z. The final body then recorded that closure and the
+verification commit. At 2026-12-03T02:00:30Z, the native response confirmed
+the same closed state, unchanged title, label, milestone and assignee, and an
+exact match to `work/issue-54-closed-body.md`, SHA-256
+`1d706b3a08f9eb797fe9fe28170071be734a10eb65b99534a3431c8a551b7454`.
+All 81 original condition identities remain accounted for, with 72 verified
+conditions, nine unchanged D5 retirements and zero pending conditions.
+
+The native responses and verification account are
+`work/issue-54-close-ready-readback.json`,
+`work/issue-54-initial-closure-readback.json`,
+`work/issue-54-final-readback.json` and
+`work/issue-54-closure-verification.json`. Recheck
+`repos/jeonghanlee/ansible-provision/issues/54` through `gh api`.
+M4–M7 are Complete on their recorded technical, repository landing and shared
+issue evidence.
 
 #### G1 - Deliver the Archiver middleware baseline
 
