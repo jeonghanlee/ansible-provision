@@ -17,9 +17,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/ansible-provision, GitHub milestone Backlog
 
-Next session entry point: Commit M1's reviewed implementation and documentation, then push and verify landing under the separate git authorities. The corrected second-person pass has no outstanding findings. T1 and all four source-build/distribution cells passed. All four guests have verified normal shutdown with disks/evidence retained. G1/G3 are Complete. M2 remains Blocked on G2, M3 remains Deferred under D2 and no milestone is Ready.
+Next session entry point: Review and commit the M1 completion record under separate git authority. Its implementation and documentation have verified origin/master landing. M2 can resume only after the existing-server owner completes G2; M3 remains Deferred under D2. No milestone is Ready.
 
-Remaining work: 3 of 7 milestones. Status tally: 4 Complete, 1 In progress, 1 Blocked and 1 Deferred. One external gate is Open and two are Complete. Backlog contains no unassigned work. M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified.
+Remaining work: 2 of 7 milestones. Status tally: 5 Complete, 1 Blocked and 1 Deferred. One external gate is Open and two are Complete. Backlog contains no unassigned work. M1 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified.
 
 Accepted ETL scheduler, journal recording and buffer functionality remains
 supported by its recorded evidence. The completed tooling work retains its
@@ -32,7 +32,7 @@ their recorded unknown or Incomplete outcomes.
 
 | Group | ID | Work unit | Type | Status | Ready | Deps | Done when / Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | In progress | No | G1, G3, D1, D8 | Both acquisition paths meet the retained installation and idempotency contract against the delivered baseline; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
+| Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | Complete | No | G1, G3, D1, D8 | T1-T3, the corrected second-person pass and origin/master landing at 44c1272 are verified for both acquisition paths; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
 | Provisioning | M2 | Complete SQLite installation on the existing server | Milestone | Blocked | No | G2, D1 | Actual server installation, SQLite, IOC retrieval, restart and reapply checks pass; [detail](#m2---complete-sqlite-installation-on-the-existing-server) |
 | EPICS | M3 | Unify the EPICS-env release selector | Milestone | Deferred | No | D2 | Both roles and provenance use the effective selected release, including overrides; [detail](#m3---unify-the-epics-env-release-selector) |
 | Tools | M4 | Resolve final-record coverage after normal shutdown | Milestone | Complete | No | D1, D4, D6 | The declared final-record and identity checks have retained evidence and the shared issue closure is verified; [detail](#m4---resolve-final-record-coverage-after-normal-shutdown) |
@@ -63,7 +63,7 @@ their recorded unknown or Incomplete outcomes.
 Origin: 6bf1b9d / M1
 Identity History: none
 GitHub Issue: none
-Status: In progress
+Status: Complete
 
 ##### Summary
 
@@ -72,8 +72,9 @@ paths on Rocky Linux 8.10 and Debian 13. The shipped source-build entry is
 `archiver_dev_uds`; `archiver_dev` is its deprecated alias. The `archiver`
 distribution operator and species are implemented for the selected native
 package; both paths passed installation and identical-input reapply on both
-OS families. The corrected second-person pass has no outstanding findings;
-repository landing remains pending. The middleware
+OS families. The corrected second-person pass has no outstanding findings,
+and implementation and documentation landed in commit `44c1272` on
+origin/master. The middleware
 branches have landed on both master branches. G1 has delivered fresh
 source-build verification guests. Both source cells passed. D8 selects their
 real native Maven assembly as private input; G3 records its verified identity
@@ -112,7 +113,7 @@ artifact publication and site-specific values.
 
 ##### Dependencies And Decisions
 
-- G1 is Complete with observed master landing, fresh-guest provisionability and the source-build environment handoff below. G3 is Complete with D8's verified private native input. M1 resumes as In progress from its recorded blocked status; the current plan and private-input revision are accepted and explicitly authorized.
+- G1 is Complete with observed master landing, fresh-guest provisionability and the source-build environment handoff below. G3 is Complete with D8's verified private native input. The current plan and private-input revision were accepted and explicitly authorized; the final verification and landing evidence below establish completion.
 - The 2026-10-21 scope acceptance retained both acquisition paths and the two OS families. This revision updates the execution plan; its acceptance and implementation authorization are not inherited from that earlier plan.
 - Source-build input preparation and verification do not require G3. Distribution implementation against an identified payload and its live acceptance do require G3. The whole milestone requires both paths.
 - The resolved database-schema prerequisite and completed operator work remain retained evidence. Provider M11 T2/T3 at ansible-provision `b8823c1` are historical installation, reapply and bounded PV results; they are not new results for this revision.
@@ -225,10 +226,20 @@ distribution path. G1 and G3 are Complete. All four guests have verified normal
 shutdown with retained disks and evidence. On 2026-12-03 the owner-called
 second-person pass completed with no outstanding findings after the accepted
 README service-state correction and architecture distribution-path update.
-The review covered all ten changed files. Separately authorized repository
-commit, push and landing verification remain pending, so M1 remains
-In progress. No current implementation changes have been committed or pushed.
-The prior-state document
+The review covered all ten changed files.
+
+Commit `44c1272a7d494b6679e93324f5d3c456c1248595` contains the ten reviewed
+implementation and documentation paths. After the authorized push and a fresh
+fetch, native verification completed at 2026-12-03T18:32:48.232671Z with status 0:
+HEAD and origin/master both identify that commit, their complete tree diff is
+empty, the ahead/behind counts are 0/0 and the working tree is clean. The actual
+command, UTC interval and output are retained under
+`work/m1-install-20261203/controller/git-landing/`. Recheck with the fetched
+origin/master ref and the committed paths named by that commit.
+
+M1 is Complete on 2026-12-03: all five completion criteria, T1-T3, the
+second-person review, G1/G3 and repository landing have evidence. There is no
+linked issue or outstanding external action for M1. The prior-state document
 retains the earlier operator increments, source refs and their measured scope.
 
 #### M2 - Complete SQLite installation on the existing server
