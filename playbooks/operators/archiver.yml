@@ -1,0 +1,9 @@
+---
+# playbooks/operators/archiver.yml
+- name: Apply the archiver distribution operator
+  hosts: vacua
+  gather_facts: false
+  become: yes
+  roles:
+    - role: archiver
+      tags: [archiver]

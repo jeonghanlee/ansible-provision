@@ -1,0 +1,154 @@
+---
+# roles/archiver/tasks/main.yml
+# Raw transport preserves the Python-free operator convention. The installer
+# reads literal configuration and keeps all database credentials on the guest.
+- name: Install the native distribution consumer script
+  ansible.builtin.raw: |
+    set -e
+    state=/var/lib/ansible-provision/archiver
+    target=/usr/local/sbin/archiver-install.bash
+    test ! -L /var/lib/ansible-provision
+    if [ -e /var/lib/ansible-provision ]; then
+      test "$(stat -c %u /var/lib/ansible-provision)" = 0
+      test -z "$(find /var/lib/ansible-provision -maxdepth 0 -perm /022 -print)"
+    fi
+    test ! -L "${state}"
+    install -d -m 0700 "${state}"
+    test "$(stat -c %u "${state}")" = 0
+    test ! -L "${state}/script.candidate"
+    test ! -L "${target}"
+    test ! -L /usr/local/sbin
+    test "$(stat -c %u /usr/local/sbin)" = 0
+    test -z "$(find /usr/local/sbin -maxdepth 0 -perm /022 -print)"
+    printf '%s' {{ lookup('file', role_path ~ '/files/archiver-install.bash', rstrip=False) | b64encode | quote }} | base64 -d > "${state}/script.candidate"
+    bash -n "${state}/script.candidate"
+    chmod 0750 "${state}/script.candidate"
+    if ! cmp -s "${state}/script.candidate" "${target}"; then
+      mv "${state}/script.candidate" "${target}"
+    fi
+    restorecon_path=$(command -v restorecon) || restorecon_path=
+    if [ -n "${restorecon_path}" ] && [ -x "${restorecon_path}" ]; then
+      "${restorecon_path}" -F "${target}"
+    fi
+  changed_when: false
+
+- name: Render literal distribution installation inputs
+  ansible.builtin.raw: |
+    set -e
+    umask 077
+    state=/var/lib/ansible-provision/archiver
+    target=/etc/ansible-provision/archiver-install.tsv
+    test ! -L /etc/ansible-provision
+    install -d /etc/ansible-provision
+    test "$(stat -c %u /etc/ansible-provision)" = 0
+    test -z "$(find /etc/ansible-provision -maxdepth 0 -perm /022 -print)"
+    test ! -L "${state}/config.candidate"
+    test ! -L "${target}"
+    {
+      printf '%s\t%s\n' distribution_id {{ archiver_distribution_id | string | quote }}
+      printf '%s\t%s\n' distribution_url {{ archiver_distribution_url | string | quote }}
+      printf '%s\t%s\n' distribution_sha256 {{ archiver_distribution_sha256 | string | quote }}
+      printf '%s\t%s\n' war_mgmt {{ archiver_distribution_war_sha256.mgmt | default('') | string | quote }}
+      printf '%s\t%s\n' war_engine {{ archiver_distribution_war_sha256.engine | default('') | string | quote }}
+      printf '%s\t%s\n' war_etl {{ archiver_distribution_war_sha256.etl | default('') | string | quote }}
+      printf '%s\t%s\n' war_retrieval {{ archiver_distribution_war_sha256.retrieval | default('') | string | quote }}
+      printf '%s\t%s\n' env_repo {{ repo_archiver_env | string | quote }}
+      printf '%s\t%s\n' env_ref {{ archiver_env_ref | string | quote }}
+      printf '%s\t%s\n' src_ref {{ archiver_maven_src_tag | string | quote }}
+      printf '%s\t%s\n' src_parent {{ path_archiver_env_src | string | quote }}
+      printf '%s\t%s\n' group {{ archiver_group | string | quote }}
+      printf '%s\t%s\n' user {{ archiver_user | string | quote }}
+      printf '%s\t%s\n' gid {{ archiver_gid | string | quote }}
+      printf '%s\t%s\n' site {{ archiver_site_id | string | quote }}
+      printf '%s\t%s\n' install_parent {{ archiver_install_parent | string | quote }}
+      printf '%s\t%s\n' storage {{ archiver_storage_top | string | quote }}
+      printf '%s\t%s\n' heap {{ archiver_java_heapsize | string | quote }}
+      printf '%s\t%s\n' java_opts {{ archiver_java_opts | string | quote }}
+      printf '%s\t%s\n' loglevel {{ archiver_root_logger_level | string | quote }}
+      printf '%s\t%s\n' ca_addr {{ archiver_ca_addr_list | string | quote }}
+      printf '%s\t%s\n' ca_auto {{ archiver_ca_auto_addr_list | string | quote }}
+      printf '%s\t%s\n' sts_gran {{ archiver_store_sts_granularity | string | quote }}
+      printf '%s\t%s\n' sts_hold {{ archiver_store_sts_hold | string | quote }}
+      printf '%s\t%s\n' mts_gran {{ archiver_store_mts_granularity | string | quote }}
+      printf '%s\t%s\n' mts_hold {{ archiver_store_mts_hold | string | quote }}
+      printf '%s\t%s\n' lts_gran {{ archiver_store_lts_granularity | string | quote }}
+      printf '%s\t%s\n' db_socket {{ archiver_db_socket | string | quote }}
+      printf '%s\t%s\n' db_name {{ archiver_db_name | string | quote }}
+      printf '%s\t%s\n' db_user {{ archiver_db_user | string | quote }}
+      printf '%s\t%s\n' pass_file {{ archiver_db_password_file | string | quote }}
+    } > "${state}/config.candidate"
+    chmod 0600 "${state}/config.candidate"
+    if ! cmp -s "${state}/config.candidate" "${target}"; then
+      mv "${state}/config.candidate" "${target}"
+    fi
+    restorecon_path=$(command -v restorecon) || restorecon_path=
+    if [ -n "${restorecon_path}" ] && [ -x "${restorecon_path}" ]; then
+      "${restorecon_path}" -F "${target}"
+    fi
+  changed_when: false
+  no_log: true
+
+- name: Validate the explicit distribution identities and installation inputs
+  ansible.builtin.raw: |
+    set -e
+    if [ {{ archiver_distribution_war_sha256.keys() | list | sort | to_json | quote }} != '["engine", "etl", "mgmt", "retrieval"]' ]; then
+      printf '%s\n' 'ARCHIVER_INSTALL_PRECONDITION: require exactly four named WAR hashes' >&2
+      exit 2
+    fi
+    /usr/local/sbin/archiver-install.bash --check
+  changed_when: false
+
+- name: Keep a persistent bounded host journal for the appliance
+  ansible.builtin.raw: |
+    set -e
+    dropin={{ archiver_journal_dropin | quote }}
+    want=$(printf '%s\n' \
+      '# Written by the ansible-provision archiver operator.' \
+      '[Journal]' 'Storage=persistent' \
+      {{ ('MaxRetentionSec=' ~ archiver_journal_max_retention) | quote }} \
+      {{ ('SystemMaxUse=' ~ archiver_journal_system_max_use) | quote }} \
+      {{ ('RateLimitIntervalSec=' ~ archiver_journal_rate_limit_interval) | quote }} \
+      {{ ('RateLimitBurst=' ~ archiver_journal_rate_limit_burst) | quote }})
+    if [ -f "${dropin}" ] && [ "$(cat "${dropin}")" = "${want}" ]; then
+      printf '%s\n' ARCHIVER_JOURNAL_UNCHANGED
+      exit 0
+    fi
+    test ! -L "${dropin}"
+    install -d -m 0755 "$(dirname "${dropin}")"
+    printf '%s\n' "${want}" > "${dropin}"
+    chmod 0644 "${dropin}"
+    systemctl restart systemd-journald.service
+    printf '%s\n' ARCHIVER_JOURNAL_UPDATED
+  register: archiver_journal
+  changed_when: "'ARCHIVER_JOURNAL_UPDATED' in archiver_journal.stdout"
+
+- name: Launch the detached distribution installation
+  ansible.builtin.raw: /usr/local/sbin/archiver-install.bash {{ '--force' if archiver_force_reinstall | bool else '' }}
+  register: archiver_install_launch
+  changed_when: >-
+    'ARCHIVER_INSTALL_STARTED' in archiver_install_launch.stdout or
+    'ARCHIVER_INSTALL_REPAIRED' in archiver_install_launch.stdout
+
+- name: Wait for the detached distribution installation to finish
+  ansible.builtin.raw: |
+    unit=archiver-install.service
+    state=$(systemctl is-active "${unit}" 2>/dev/null || true)
+    case "${state}" in
+      active|activating|deactivating|reloading) printf '%s\n' INSTALLING; exit 1 ;;
+    esac
+    if [ -f /var/lib/ansible-provision/archiver/install.done ]; then
+      printf '%s\n' DONE
+      exit 0
+    fi
+    printf '%s\n' 'FAILED: distribution unit exited without a success sentinel' >&2
+    journalctl --all -u "${unit}" --no-pager | tail -n 80 >&2
+    exit 2
+  when: >-
+    'ARCHIVER_INSTALL_STARTED' in (archiver_install_launch.stdout | default('')) or
+    'ARCHIVER_INSTALL_RUNNING' in (archiver_install_launch.stdout | default(''))
+  register: archiver_install_wait
+  until: archiver_install_wait.rc != 1
+  retries: 80
+  delay: 15
+  changed_when: false
+  failed_when: archiver_install_wait.rc == 2

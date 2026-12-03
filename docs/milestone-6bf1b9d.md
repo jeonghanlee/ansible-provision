@@ -17,9 +17,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/ansible-provision, GitHub milestone Backlog
 
-Next session entry point: Check the remaining external prerequisites G1 and G2. M1 and M2 are Blocked, M3 remains Deferred under D2, and no milestone is Ready.
+Next session entry point: Commit M1's reviewed implementation and documentation, then push and verify landing under the separate git authorities. The corrected second-person pass has no outstanding findings. T1 and all four source-build/distribution cells passed. All four guests have verified normal shutdown with disks/evidence retained. G1/G3 are Complete. M2 remains Blocked on G2, M3 remains Deferred under D2 and no milestone is Ready.
 
-Remaining work: 3 of 7 milestones. Status tally: 4 Complete, 2 Blocked and 1 Deferred. Two external gates are Open. Backlog contains no unassigned work. M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified.
+Remaining work: 3 of 7 milestones. Status tally: 4 Complete, 1 In progress, 1 Blocked and 1 Deferred. One external gate is Open and two are Complete. Backlog contains no unassigned work. M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified.
 
 Accepted ETL scheduler, journal recording and buffer functionality remains
 supported by its recorded evidence. The completed tooling work retains its
@@ -32,15 +32,16 @@ their recorded unknown or Incomplete outcomes.
 
 | Group | ID | Work unit | Type | Status | Ready | Deps | Done when / Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | Blocked | No | G1, D1 | Both acquisition paths meet the retained installation and idempotency contract against the delivered baseline; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
+| Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | In progress | No | G1, G3, D1, D8 | Both acquisition paths meet the retained installation and idempotency contract against the delivered baseline; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
 | Provisioning | M2 | Complete SQLite installation on the existing server | Milestone | Blocked | No | G2, D1 | Actual server installation, SQLite, IOC retrieval, restart and reapply checks pass; [detail](#m2---complete-sqlite-installation-on-the-existing-server) |
 | EPICS | M3 | Unify the EPICS-env release selector | Milestone | Deferred | No | D2 | Both roles and provenance use the effective selected release, including overrides; [detail](#m3---unify-the-epics-env-release-selector) |
 | Tools | M4 | Resolve final-record coverage after normal shutdown | Milestone | Complete | No | D1, D4, D6 | The declared final-record and identity checks have retained evidence and the shared issue closure is verified; [detail](#m4---resolve-final-record-coverage-after-normal-shutdown) |
 | Tools | M5 | Verify collection during source-store deletion | Milestone | Complete | No | D4, D7 | Actual deletion overlaps collection, native sizes and status are preserved, and retained-output evaluation agrees; [detail](#m5---verify-collection-during-source-store-deletion) |
 | Tools | M6 | Verify accumulation, restart and live measurement overlap | Milestone | Complete | No | D1, D4 | Remaining real measurement regressions have process-bound inputs, observed request intervals and native outcomes; [detail](#m6---verify-accumulation-restart-and-live-measurement-overlap) |
 | Tools | M7 | Reconcile ETL tooling evidence and close the consolidated issue | Milestone | Complete | No | M4, M5, M6, D1, D4, D5, D6 | Every surviving #54 criterion has evidence or a dated disposition, published content agrees, and closure is verified; [detail](#m7---reconcile-etl-tooling-evidence-and-close-the-consolidated-issue) |
-| Gate | G1 | Deliver the Archiver middleware baseline | External gate | Open | No | | cloud-provision delivers its middleware baseline and provisionable verification environment; [detail](#g1---deliver-the-archiver-middleware-baseline) |
+| Gate | G1 | Confirm the delivered middleware baseline and fresh verification environment | External gate | Complete | No | | Merged baseline identities and fresh Rocky 8.10/Debian 13 guest provisionability, private inventories and actual requester preflight are verified; [detail](#g1---confirm-the-delivered-middleware-baseline-and-fresh-verification-environment) |
 | Gate | G2 | Prepare and approve the existing server | External gate | Open | No | | Server owner confirms the proxy settings and installation approval; [detail](#g2---prepare-and-approve-the-existing-server) |
+| Gate | G3 | Provide immutable Archiver distribution install inputs | External gate | Complete | No | D8 | The selected private native package has a verified archive identity, all four WAR hashes, source provenance and matching runtime installation contract; [detail](#g3---provide-immutable-archiver-distribution-install-inputs) |
 
 ### Decisions
 
@@ -53,6 +54,7 @@ their recorded unknown or Incomplete outcomes.
 | D5 | Retire requirements that depend on unavailable historical journals or complete original full-day inputs. Preserve unknown historical coverage and the original outcomes. Available measurement reconciliation and the remaining live regressions retain their completion criteria. | 2026-11-26 |
 | D6 | Define source #46 final-record refusal as detecting loss of receipt-backed application-file bytes or refusing an incomplete trailing record. Keep the changed-invocation and wrong-PID refusals in scope. Establishing whether an entire event disappeared before an independent capture is outside this criterion. Use M4's retained checks for the agreed scope. | 2026-11-26 |
 | D7 | Supersede D3 for M5 and resume its bounded T1 and T2 verification on a dedicated fixture VM. Preserve the selected fixture file and verify restoration after the controlled deletion case. | 2026-12-02 |
+| D8 | Use the actual native Maven package from the accepted Debian source-build cell as private distribution input for M1. Pin its archive and four WAR hashes and the matching env/Maven commits. Public producer publication is not required for this private acceptance matrix and remains outside scope. | 2026-12-03 |
 
 ### Milestone Details
 
@@ -61,70 +63,173 @@ their recorded unknown or Incomplete outcomes.
 Origin: 6bf1b9d / M1
 Identity History: none
 GitHub Issue: none
-Status: Blocked
+Status: In progress
 
 ##### Summary
 
-Finish the original whole-assembly acceptance for both Archiver acquisition
-paths. The `archiver` distribution-install operator and species still need to
-be implemented. The source-build and standalone operator results are already
-recorded. Whole-assembly acceptance remains outstanding for both paths.
+Finish whole-assembly acceptance for the source-build and distribution-install
+paths on Rocky Linux 8.10 and Debian 13. The shipped source-build entry is
+`archiver_dev_uds`; `archiver_dev` is its deprecated alias. The `archiver`
+distribution operator and species are implemented for the selected native
+package; both paths passed installation and identical-input reapply on both
+OS families. The corrected second-person pass has no outstanding findings;
+repository landing remains pending. The middleware
+branches have landed on both master branches. G1 has delivered fresh
+source-build verification guests. Both source cells passed. D8 selects their
+real native Maven assembly as private input; G3 records its verified identity
+and native installation contract.
 
 ##### Scope
 
-OpenJDK 21 with the distribution JAVA_HOME, shared Tomcat 9.0.121, MariaDB,
-Archiver WARs, group `mid`, user `mid-srv`, site overrides and idempotent reapply.
-The `archiver` and `archiver-dev` species layer on `common` + `epics`. The
-source-build path uses the Maven Wrapper's Maven 3.9.9 without a separately
-installed Maven package. Existing component results are reused at their
-recorded versions.
+System OpenJDK 21 with the distribution `JAVA_HOME`, shared Tomcat 9.0.121,
+MariaDB over its Unix socket, four Archiver WARs, group `mid`, user `mid-srv`,
+site overrides and idempotent reapply. The source-build and distribution
+species retain the existing common, provenance, Python, EPICS, Java, Tomcat
+and MariaDB operators in their declared order. The final operator is
+`archiver_build` or `archiver`, respectively; they are alternatives on separate
+clean guests.
 
-Out of scope: Phoebus, the combined middleware species and site-specific values.
+The shipped source defaults are epicsarchiverap-env
+`d09dca7a604840bc3f8dcd9edd7a7434fdf6992e` and epicsarchiverap-maven
+`2fc12f01acc1d1d1d8604878a2004a0773d2b46a`. The latter's
+`.mvn/wrapper/maven-wrapper.properties` selects Maven 3.9.16. Use the repository
+`mvnw` and the producer's `clean package -DskipTests` path without installing
+a separate Maven package. This is installation verification, not an application
+unit-test result. Existing component and provider results retain their original
+source identities and measured scope.
+
+Out of scope: Phoebus, the combined middleware species, changes to the existing
+server under M2, the TCP/SQLite variant matrix, new ETL observations, producer
+artifact publication and site-specific values.
 
 ##### Completion Criteria
 
-- [ ] The distribution-install species installs the complete declared stack.
-- [ ] The source-build species meets the same stack and service contract.
-- [ ] Both species resolve through the normal Make and inventory entry points.
-- [ ] Version values use override keys with neutral public defaults; internal endpoints remain in site configuration.
-- [ ] Reapply with identical inputs is idempotent and required baseline delivery is complete.
+- [x] The distribution-install species installs the complete declared stack.
+- [x] The source-build species meets the same stack and service contract.
+- [x] Both species resolve through the normal Make and inventory entry points.
+- [x] Version values use override keys with neutral public defaults; internal endpoints remain in site configuration.
+- [x] Reapply with identical inputs is idempotent and required baseline delivery is complete.
 
 ##### Dependencies And Decisions
 
-- G1 is Open. Resume as In progress after its external baseline is complete.
-- The accepted scope was narrowed to Archiver Appliance on 2026-10-21.
-- The resolved database-schema prerequisite and completed operator work are retained evidence.
+- G1 is Complete with observed master landing, fresh-guest provisionability and the source-build environment handoff below. G3 is Complete with D8's verified private native input. M1 resumes as In progress from its recorded blocked status; the current plan and private-input revision are accepted and explicitly authorized.
+- The 2026-10-21 scope acceptance retained both acquisition paths and the two OS families. This revision updates the execution plan; its acceptance and implementation authorization are not inherited from that earlier plan.
+- Source-build input preparation and verification do not require G3. Distribution implementation against an identified payload and its live acceptance do require G3. The whole milestone requires both paths.
+- The resolved database-schema prerequisite and completed operator work remain retained evidence. Provider M11 T2/T3 at ansible-provision `b8823c1` are historical installation, reapply and bounded PV results; they are not new results for this revision.
+
+Planning premises observed at 2026-12-03T02:47:01Z:
+
+- The GitHub comparison `jeonghanlee/cloud-provision` `master...m11-middleware-operators` reports zero ahead and three behind. Master is `0a2e070e3695be7899fa851dd8cacd3157ea91dc`; the comparison merge base is `cbca6542f621c7075e41d5b05d9684e8e3ca5ada`.
+- The comparison `jeonghanlee/ansible-provision` `master...m14-middleware-reconcile` reports zero ahead and 42 behind. Master is `80f5719e4d9caae37b04ee494177fb585b6b1942`; the comparison merge base is `230307e7e5fd73dd4efd1c9aaf2825e0afc123e7`.
+- `roles/archiver_build/defaults/main.yml` selects the two source commits above. The actual wrapper properties at the Maven commit select the 3.9.16 distribution. `roles/java/defaults/main.yml` and `roles/tomcat/defaults/main.yml` retain system OpenJDK 21 and Tomcat 9.0.121.
+- The provider's `docs/OPERATOR_MODEL.md` defines the `archiver` distribution species with MariaDB over a Unix socket and the separate `archiver-dev-uds` source-build species. Its produced-artifact contract assigns publication of the built WARs to aa-env. No exact Archiver distribution release or payload has been identified for this plan; G3 remains Open.
 
 ##### Implementation Plan
 
 Plan Status: accepted
-Plan Acceptance: 2026-10-21 for both Archiver acquisition paths, preserving the earlier accepted operator increments.
-Implementation Authorization: earlier operator increments are recorded in History; final whole-assembly execution awaits G1 and its concrete target.
-Superseded Plan Artifacts: historical Phoebus and combined-middleware requirements.
+Plan Acceptance: 2026-12-03; the owner accepted the reviewed plan at 07:39:22Z and subsequently selected D8, explicitly requesting the private native-package revision and continuation.
+Implementation Authorization: 2026-12-03; explicit implementation authority at 07:39:22Z was followed by the owner's instruction to change the plan to the private native package and proceed. G1 and G3 remain prerequisites for their respective live checks; git and GitHub mutations retain their separate authority.
+Superseded Plan Artifacts: the earlier execution sequence, its Maven 3.9.9 statement, the unconfirmed master-landing assumption and the requirement for public producer publication before this private matrix. Historical Phoebus and combined-middleware requirements remain excluded.
 
-1. Confirm the delivered baseline and existing implementation against the two acquisition paths.
-2. Implement the `archiver` distribution WAR installation operator and species. Register them in `configure/RELEASE` and add the species group in `inventory/lab.ini`. Retain the `common` + `epics` base and the accepted Rocky 8.10 and Debian 13 scope.
-3. Reuse the recorded Java, Tomcat, MariaDB and source-build checks. Run the outstanding structure and integrated installation/reapply checks after the distribution path is available.
+1. Review this revision against the current provider model and the retained 2026-10-21 dual-path contract. Record acceptance separately from implementation authority. Freeze the selected full source commits and each path's private extra-vars before its execution. The current source-build defaults above supply its proposed baseline; any different source pair requires its own compatibility evidence and acceptance.
+2. Complete G1 through the provider's normal fresh-guest creation, readiness and inventory flow. Identify image/version, source revision, guest UUID, resources, free disk and the one-host runtime inventory for every selected cell. The historical provider trial used 2 vCPU, 4 GiB RAM and 20 GiB disk per guest; confirm capacity and usable space before allocation. Keep allocation through completion and evidence handoff. Preserve existing guests and their evidence.
+3. Use `playbooks/species/archiver_dev_uds.yml` for the source-build path, through `archiver_dev_uds.rocky8` and `archiver_dev_uds.debian13` with the actual runtime inventory and one-host `ANSIBLE_LIMIT`. Run the applicable T1 checks and T2 on fresh guests after plan acceptance, execution authority and G1. Reuse unchanged standalone component evidence at its recorded scope. G3 does not delay these independent source-build cells.
+4. Complete G3 with D8's actual native Maven assembly, `aa-20261203-2fc12f01.tar.gz`, SHA-256 `18db4631564d0582b0d73e90f0a21101b076a2bd6b8dfe5bd23563a852b58502`. Preserve the private archive, its four WAR hashes and the source refs in Scope. Use the pinned env's native configuration, storage, schema, install and service Make targets, overriding its WAR directory and original SQL path to the extracted package. Its `src_version` target requires the pinned Maven checkout for Git metadata; obtaining that checkout does not compile the application. Never run `build.mvn`, `mvnw` or another application build in the distribution consumer. Keep artifact transport locators, credentials and deployment identifiers private. Public producer publication remains outside scope.
+5. Implement the distribution path in `roles/archiver/defaults/main.yml`, `roles/archiver/tasks/main.yml`, its native `files/archiver-install.bash` consumer, `playbooks/operators/archiver.yml` and `playbooks/species/archiver.yml`. Register `archiver` in `configure/RELEASE` and its group in `inventory/lab.ini`, and update the README operator/species contract. Reuse common, provenance, Python, EPICS, Java, Tomcat and `mariadb_uds`; consume the identified producer payload through its declared installation contract. Public defaults and override names must match that accepted contract. Define missing or inconsistent artifact refusal and same-input reapply behavior before the live trial.
+6. Run T1 for the new distribution files, then T3 through `archiver.rocky8` and `archiver.debian13` on separate clean guests after G1/G3. The intended live matrix is two OS families times two acquisition paths, with one initial apply and one identical-input reapply per cell. Run the cells sequentially unless provider capacity explicitly supports overlap. Preserve unsuccessful and incomplete attempts.
+7. Capture the real Make/Ansible commands and native outputs using the shipped `tests/archiver-install/capture-command.py` where applicable. The adjacent `target-check.py` has a SQLite/general-server contract and does not establish this MariaDB matrix. For each cell retain source/artifact identities, package and runtime versions, database/service observations and before/after installation inventories. Compare actual installed state and service lifetimes, not only Ansible changed counts. Report any missing claim before selecting another run.
+8. Record T1–T3 results and closure evidence in this detail. Confirm all five completion criteria and the actual G1/G3 dispositions before completion. Repository commits, pushes and any external tracker updates retain their separate authority.
 
 ##### Test Plan
 
 | Label | Layer | Method | Environment | Expected Result |
 | --- | --- | --- | --- | --- |
-| T1 | Structure | After implementation, resolve and syntax-check both species and confirm their inventory and Make entries. | Control host | Required operators and both acquisition paths resolve. |
-| T2 | Integration | Apply each species, inspect the declared stack, then reapply identical inputs. | Baseline-matching appliance environment | Full installation and idempotency contract passes. |
+| T1 | Structure and inputs | For each available path, inspect its actual operator imports, RELEASE registration and inventory group; run Ansible syntax checks and resolve its normal Make entries without applying them. Verify the selected source refs and wrapper properties or the actual distribution manifest and WAR identities. Add distribution-file checks when that path exists. | Control host, shipped files and real producer inputs | The path selects exactly one acquisition operator and `mariadb_uds`, all required imports and targets resolve, and every input has its actual identity. Source-build selection remains `archiver_dev_uds`; missing distribution inputs remain unverified. |
+| T2 | Source-build installation and reapply | Apply `archiver_dev_uds` through the actual Make/Ansible path on each fresh OS guest, inspect the full stack and reapply the identical frozen inputs. Capture before/after native installation and service state. | One fresh Rocky 8.10 guest and one fresh Debian 13 guest after G1 and execution authorization | Repository `mvnw` reports Maven 3.9.16 at the frozen default source pair and builds the four WARs. OpenJDK 21, shared Tomcat 9.0.121, all four JVMs under `mid-srv`, a ready management API and the four required MariaDB tables over the Unix socket are present. Reapply returns 0 with `ARCHIVER_BUILD_SKIPPED`, unchanged WAR/deployed-file hashes, sentinel/config stamp and JVM/service lifetimes, with readiness preserved. |
+| T3 | Distribution installation and reapply | Apply `archiver` through its actual Make/Ansible path on each fresh OS guest using the real private native package selected under D8 and identified by G3, inspect the same stack and reapply identical inputs. | Separate fresh Rocky 8.10 and Debian 13 guests after G1/G3 and execution authorization | All four consumed WARs match the selected package identities and their deployed regular files agree with the native expansion; the path consumes the distribution without compiling the application. The same Java, Tomcat, account, MariaDB and readiness contract as T2 holds. Reapply returns 0 without artifact replacement, configuration drift, password regeneration or an appliance restart. Complete native receipts and before/after identities establish the result; credentials and credential-derived hashes remain inside each guest. |
+
+T3 retains one completed initial installation and one identical-input reapply
+per OS, preserving unsuccessful attempts and the changed-source identity for
+each correction. Native
+inspection covers runtime versions and source/artifact identities, four JVMs
+and systemd lifetimes, the management response, the socket-only database and
+four named tables, and all selected installation files. A separate native
+expansion of the actual package supplies the expected webapp bytes. Preserve
+the selected `webapps`, `conf`, `bin`, `log4j` and five root configuration/launcher
+files on each guest and compare their complete member lists, bytes and
+inode/time/ownership metadata before and after reapply. Compare the password
+and credential-bearing configuration only inside the guest and retain the
+native comparison verdict; export neither their bytes nor hashes. Password
+bytes, inode, size, mtime, mode and ownership must be unchanged. Retain its
+ctime observation separately: the existing MariaDB role enforces chmod/chown
+on each apply, so that field does not establish password regeneration. Keep live
+receipts and replayable non-secret observations separately from those private
+guest snapshots. Logging/storage performance and application unit tests are
+outside this installation contract.
 
 ##### Verification Results
 
 | Label | Observed At | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | Prior-state checkpoint | Control host | Pending | Original whole-assembly structure criterion remains unrun in the retained record. |
-| T2 | Prior-state checkpoint | Both acquisition paths | Pending | Standalone and source-build results exist. Whole-assembly acceptance for both paths remains outstanding. |
+| T1 | 2026-12-03T09:07:33.274233Z | Controller and actual one-host source/distribution inventories for both OS families | Passed | Both paths' imports, normal Make entries and actual one-host inventory guards resolve. The source path's pinned wrapper selects Maven 3.9.16. Ansible syntax, Bash syntax and plain ShellCheck returned 0 for the corrected distribution files; their current hashes are in `controller/distribution-make-context-validation/`. Earlier source snapshots remain retained. Archive and all four internal WAR identities were measured from the native package. Both distribution Make guards and actual `--list-hosts` preflights returned 0 and selected exactly one assigned guest for each of the eight operators. Native records are under `work/m1-install-20261203/`; input paths and deployment identifiers remain private. |
+| T2 | 2026-12-03T08:27:55.216290Z | Separate fresh Rocky 8.10 and Debian 13.7 source-build guests | Passed | Both actual Make/Ansible initial applies and identical-input reapplies returned 0. Each reapply reported changed=0 and the actual ARCHIVER_BUILD_SKIPPED marker. Native inspection and frozen-copy comparisons confirmed the stack, readiness, MariaDB socket/schema, four WARs, 3,600 selected deployed files per guest, sentinel/config stamp and JVM/service lifetimes. Comparisons are within each guest; no cross-OS byte identity is claimed. Native receipts and streams are under `work/m1-install-20261203/{rocky8,debian13}/`. Historical provider M11 results retain their original refs. |
+| T3 | 2026-12-03T08:57:12.509341Z | First actual Rocky distribution apply from the clean guest | Failed | Native Make status 2, `ok=33 changed=14 failed=1 unreachable=0`. The worker exited 203/EXEC because the atomically moved executable retained `var_lib_t`; the actual SELinux AVC denied execution under Enforcing. The application was not installed. Original receipt/streams, `exec-diagnostic/` and `context-fixture/` are retained under `distribution-rocky8/`. The role now restores native contexts after both executable and configuration moves. |
+| T3 | 2026-12-03T08:59:43.230807Z | Corrected-context Rocky completion apply, same frozen inputs | Failed | Native Make status 2, `ok=32 changed=1 failed=1 unreachable=0`. Native inspection verified `bin_t`/`etc_t`, SELinux Enforcing, Java 21 and shared Tomcat 9.0.121. The worker's precondition incorrectly required a nonexistent Tomcat `skel` directory, so it stopped before application installation. `completion-apply/` and `prerequisite-diagnostic/` retain the actual result. The precondition now checks the real Tomcat role's executable and library files. |
+| T3 | 2026-12-03T09:05:23.382423Z | Rocky completion apply after the executable/prerequisite corrections | Failed | Native Make status 2, `ok=32 changed=1 failed=1 unreachable=0`. Package verification and both pinned checkouts completed. The consumer's `make -C` propagated directory banners into the producer SQL helper's path query, so the schema load failed. `completion-apply-prerequisite/` retains the real outcome. The consumer now invokes native Make from the checkout directory, matching the shipped source-build path. |
+| T3 | 2026-12-03T09:13:58.553889Z | Rocky original before/after filesystem comparison | Incomplete | The original comparison returned native status 2 because it required an unchanged password-file ctime. Actual metadata diff shows that sole difference; the MariaDB role's unconditional chmod/chown accounts for it. All preceding native file-byte comparisons completed, and a separate VM-local password cmp returned 0. Original metadata, failed comparison and diagnostic receipts remain unchanged. The corrected judgment uses verified copies of the original metadata and preserves every other field. No production apply was repeated for this tool correction. |
+| T3 | 2026-12-03T09:19:50.750747Z | Rocky 8.10 distribution cell, same frozen native input | Passed | Corrected complete Make apply returned 0 at 09:08:38.561798Z (`ok=33 changed=1 failed=0 unreachable=0`); identical-command reapply returned 0 at 09:13:03.329969Z (`ok=32 changed=0 failed=0 unreachable=0`) with ARCHIVER_INSTALL_SKIPPED. Actual archive/WAR hashes, source refs, Java/Tomcat, four JVMs, API, socket/schema and file-byte/identity checks passed. Fresh comparison of frozen copies returned 0. Worker journal and credential-bearing snapshots remain root-only on the retained guest. Three original unsuccessful installation attempts remain Failed. |
+| T3 | 2026-12-03T09:40:32.678108Z | Separate fresh Debian 13.7 distribution guest, same frozen native input | Passed | Initial `archiver.debian13` Make apply returned 0 at 09:32:37.624425Z (`ok=32 changed=11 failed=0 unreachable=0`); identical-command reapply returned 0 at 09:39:24.525444Z (`ok=30 changed=0 failed=0 unreachable=0`) with ARCHIVER_INSTALL_SKIPPED. Actual archive/WAR hashes, source refs, Java/Tomcat, four JVMs, API, socket/schema and file-byte/identity checks passed. Fresh comparison of verified frozen copies returned 0. Worker journal and credential-bearing snapshots remain root-only on the retained guest; its verified normal shutdown is recorded below. |
+
+Rocky T2 evidence, completed at 2026-12-03T08:10:45.184135Z:
+
+- Initial apply completed at 2026-12-03T08:02:24.218485Z with native status 0, `ok=33 changed=14 failed=0 unreachable=0`. Reapply completed at 2026-12-03T08:07:07.659270Z with native status 0, `ok=31 changed=0 failed=0 unreachable=0` and the actual `ARCHIVER_BUILD_SKIPPED` marker. The same Make target, runtime inventory and deployment variables were used; only output verbosity increased to retain the marker.
+- The deployed env/Maven source refs match Scope. Native build output records the repository `mvnw`, Maven 3.9.16, `clean package -DskipTests`, skipped tests and `BUILD SUCCESS`. Runtime inspection confirms OpenJDK 21.0.13.1, Tomcat 9.0.121 and four JVMs under `mid-srv`.
+- Actual management responses before/after reapply identify `appliance0` and provide the application version. Application-account queries use the MariaDB Unix socket, report `skip_networking=1` and return all four required tables. Native listener observations show no TCP 3306 listener.
+- All four built WAR identities and all 3,600 selected deployed-file hashes are unchanged. The selected files include every regular file under each component's `webapps`, `conf`, `bin` and `log4j` directories plus the five root launcher/configuration files. Sentinel/config-stamp content and inode/size/time/ownership metadata are unchanged, as are boot ID, four JVM PIDs/start times and main-service identity/start times.
+- Original receipts, streams and frozen file/hash manifests are retained under `work/m1-install-20261203/rocky8/`. Native comparison returned 0. A fresh comparison using separate copies whose membership and bytes were verified against the frozen originals also returned 0; original records remained unchanged. The provider's native shutdown verification at 2026-12-03T08:13:16.422692Z confirms `shut off` with definition, disk, seed, reservation, creation record and evidence retained. This BIOS guest has no NVRAM. The verified requester record and shutdown receipt are preserved under the private `inputs/rocky8-shutdown-*` paths.
+
+Debian T2 evidence, completed at 2026-12-03T08:27:55.216290Z:
+
+- Initial apply completed at 2026-12-03T08:23:59.950749Z with native status 0, `ok=31 changed=11 failed=0 unreachable=0`. Identical-input reapply completed at 2026-12-03T08:26:10.940147Z with native status 0, `ok=29 changed=0 failed=0 unreachable=0` and `ARCHIVER_BUILD_SKIPPED`.
+- Native evidence confirms the frozen source pair, Maven 3.9.16, skipped application tests, successful native build, OpenJDK 21.0.13.1, Tomcat 9.0.121 and four `mid-srv` JVMs. The management response identifies `appliance0`; the application account uses `/run/mysqld/mysqld.sock`, `skip_networking=1` and all four required tables, with no TCP 3306 listener.
+- The frozen-copy comparison returned 0 after verifying complete member lists and hashes. Four WARs, 3,600 selected deployed regular files, sentinel/stamp content and metadata, boot ID and JVM/service identities are unchanged. Original receipts and copied inputs remained identical after comparison. This was one completed evaluation, not a second installation trial.
+- The native assembly package was transferred to the controller's private inputs without rebuilding. Its archive SHA-256 and four internal WAR hashes agree with the original build outputs. The provider's native shutdown verification at 2026-12-03T08:36:58.294470Z confirms shut off and retained definition, disk, seed, reservation, creation record and evidence. The NVRAM definition path is retained; filesystem access prevented independent NVRAM-file metadata verification. The actual verification and requester record are preserved under private `inputs/debian13-shutdown-*` paths.
+
+Rocky T3's native observations and original unsuccessful attempts are retained
+under `work/m1-install-20261203/distribution-rocky8/`. Its separate frozen
+copies, complete member/hash checks, comparison command and native status 0
+are under `work/m1-install-20261203/distribution-rocky8-evaluation/`.
+Full credential-bearing file snapshots and the worker journal remain under
+`/var/lib/ansible-provision/archiver/m1-acceptance` on its retained disk; they
+were not exported. The provider's actual shutdown verification at
+2026-12-03T09:22:12.179700Z confirms shut off, matching UUID and retained
+definition, disk identity, seed, reservation, creation record and evidence.
+This BIOS guest has no NVRAM. Disk retention was checked without rereading or
+rehashing its root-only snapshots. The native closure and requester records
+are preserved in the private `inputs/distribution-rocky8-shutdown-*` files.
+
+Debian T3 evidence, completed at 2026-12-03T09:40:32.678108Z:
+
+- The initial Make apply ran from 09:20:23.258377Z to 09:32:37.624425Z and returned 0. The identical-input reapply ran from 09:39:14.122178Z to 09:39:24.525444Z and returned 0 with changed=0 and ARCHIVER_INSTALL_SKIPPED. Actual receipt argv arrays are identical; the nine runtime/input files retain the T1 source snapshot's hashes.
+- Native observations confirm the full source pair in Scope, OpenJDK 21.0.13.1, Tomcat 9.0.121, four live `mid-srv` JVMs and active main service, the ready `appliance0` management API, the application account over `/run/mysqld/mysqld.sock`, skip_networking=1, all four named tables and no TCP 3306 listener. The Maven checkout has no build target directory; no application compilation is part of this distribution installation.
+- The actual cached archive and all four WAR hashes match G3. Native package expansion agrees with the deployed webapps. All selected installation-file bytes, sentinel/configuration stamps, boot ID, JVM/service lifetime identities and before/after version, artifact and database observations are unchanged. Complete metadata agrees except for the separately retained password permission-update ctime; its bytes, inode, size, mtime, mode and ownership are unchanged. Credential-bearing comparisons ran only inside the guest.
+- Original native receipts and non-secret observations are under `work/m1-install-20261203/distribution-debian13/`. Complete member and SHA-256 manifests were frozen before the comparison. A fresh native comparison using verified separate copies returned 0 under `distribution-debian13-evaluation/comparison/`; the originals, copied inputs and independent selected-input file remained unchanged. Root-only snapshots and the full worker journal remain on the guest, without external credential bytes or hashes.
+- The provider's native shutdown verification at 2026-12-03T09:42:28.725611Z confirms shut off, matching UUID and retained definition, original disk identity, seed, reservation, creation record and evidence. The NVRAM definition path is unchanged; filesystem metadata is inaccessible, so no NVRAM byte verification is claimed. Root-only snapshots and journal remain on the retained disk without an independent content reread or hash. The comparison receipt's actual hash agrees with the provider's before/after shutdown record. Native closure and requester record 343 are preserved under the private `inputs/distribution-debian13-shutdown-*` paths. All four matrix guests are now closed for this requester and retained; none was deleted.
 
 ##### Closure Evidence
 
-Await G1, implementation of the distribution path, and the two outstanding
-checks. The prior-state document retains the operator increments, their actual
-results and source commits.
+All five technical completion criteria have actual implementation and T1-T3
+evidence. Both acquisition paths passed installation and identical-input
+reapply on both OS families, using D8's real private native package for the
+distribution path. G1 and G3 are Complete. All four guests have verified normal
+shutdown with retained disks and evidence. On 2026-12-03 the owner-called
+second-person pass completed with no outstanding findings after the accepted
+README service-state correction and architecture distribution-path update.
+The review covered all ten changed files. Separately authorized repository
+commit, push and landing verification remain pending, so M1 remains
+In progress. No current implementation changes have been committed or pushed.
+The prior-state document
+retains the earlier operator increments, source refs and their measured scope.
 
 #### M2 - Complete SQLite installation on the existing server
 
@@ -999,35 +1104,98 @@ The native responses and verification account are
 M4–M7 are Complete on their recorded technical, repository landing and shared
 issue evidence.
 
-#### G1 - Deliver the Archiver middleware baseline
+#### G1 - Confirm the delivered middleware baseline and fresh verification environment
 
 Origin: 6bf1b9d / G1
 GitHub Issue: none
-Status: Open
+Status: Complete
 
 ##### Summary
 
 The cloud-provision owner supplies the operator/species definition, middleware
-package baseline and provisionable verification environment used by M1.
+package baseline and fresh verification environments used by M1. The relevant
+branches are included in both master branches. Fresh Rocky 8.10 and Debian 13
+source-build guests and their private inventories have been provided and
+checked through the requester's real Ansible/SSH path.
 
 Responsible party: cloud-provision owner.
 Affected work: M1.
 
 ##### Completion Criteria
 
-- The provider merges the declared system OpenJDK 21, shared Tomcat 9.0.121 and MariaDB baseline and makes its verification environment provisionable.
-- Its integration/publication status is confirmed against M1's actual accepted contract.
+- The merged definition and package baseline are identified on master and match M1's selected system OpenJDK 21, shared Tomcat 9.0.121 and MariaDB/socket contract.
+- The provider confirms current fresh Rocky 8.10 and Debian 13 guest provisionability through its shipped creation, readiness and inventory flow. Actual image/source identities and the private target handoff are recorded before live installation.
+- Its integration/publication evidence is compared at its original scope with the accepted M1 revision; old VM availability is not inferred from a historical document.
 
 ##### Verification Results
 
-Completed baseline delivery is not recorded in the retained evidence. Confirm
-the provider's merge and verification-environment provisionability before
-clearing G1. M1's original whole-assembly acceptance remains unverified in the
-retained source record.
+At 2026-12-03T02:47:01Z, the real GitHub comparisons recorded zero commits ahead
+for both middleware branches. cloud-provision master
+`0a2e070e3695be7899fa851dd8cacd3157ea91dc` contains comparison merge base
+`cbca6542f621c7075e41d5b05d9684e8e3ca5ada`; ansible-provision master
+`80f5719e4d9caae37b04ee494177fb585b6b1942` contains
+`230307e7e5fd73dd4efd1c9aaf2825e0afc123e7`. Recheck the respective
+`compare/master...m11-middleware-operators` and
+`compare/master...m14-middleware-reconcile` GitHub API endpoints.
+
+The provider's M11 record at cloud-provision's master commit above retains its
+actual 2026-09-29 Debian 13/Rocky 8.10 source-build, identical-input reapply and
+bounded PV results. Those results used ansible-provision `b8823c1`,
+epicsarchiverap-env `d09dca7` and epicsarchiverap-maven `2fc12f01`.
+They establish their historical scope. No current guest was provisioned or
+installed by this planning update.
+
+The subsequent accepted implementation received a fresh Rocky 8.10 guest at
+2026-12-03T07:44:21.666259Z and a fresh Debian 13.7 guest at
+2026-12-03T07:49:46.925246Z, both from provisioner
+`0a2e070e3695be7899fa851dd8cacd3157ea91dc` after its native capacity check
+reported FIT. Each has 2 vCPU, 4096 MiB configured RAM and a 20 GiB disk.
+The source-image SHA-256 values are
+`e56066c58606191e96184de9a9183a3af33c59bcbd8740d8b10ca054a7a89c14`
+for Rocky and
+`ff6ebc90e1fe97d92618eedbf82498cd242026f612088997df556e985d4d6d4f`
+for Debian. Provider readiness recorded 18,368,978,944 and 18,532,241,408
+available root-filesystem bytes, respectively.
+
+Actual requester Ansible/SSH probes completed at 2026-12-03T07:46:11.120114Z
+and 2026-12-03T07:50:36.812487Z with native return code 0. They confirmed
+the assigned UUIDs, OS, root access through passwordless sudo, two CPUs,
+usable memory/disk and absence of an earlier Archiver install/sentinel.
+Both provider inventories match their private original hashes and select one
+host in the correct OS and `archiver_dev_uds` groups. Debian cloud-init
+reported `degraded done`, native status 2, `errors=[]` and an unset-password
+warning; the native warning is retained separately from the successful key-only
+SSH/sudo checks. No authentication policy was changed by the requester.
+
+Private provider/requester and command records are retained under
+`work/m1-install-20261203/inputs/` and each OS directory. Capacity must be
+checked again before any later guest allocation. This source handoff alone
+implies no application installation result.
+
+The separate distribution handoff completed at 2026-12-03T08:50:11.984893Z
+through the same provisioner revision and source images. Its combined and
+per-guest native capacity checks reported FIT. Both bare-profile guests have
+2 vCPU, 4096 MiB configured RAM and a 20 GiB disk. Actual requester preflight
+confirmed each assigned UUID, OS, sudo/root access and the absence of an
+appliance or either installation sentinel. Available root bytes at requester
+preflight were 18,369,581,056 for Rocky and 18,532,233,216 for Debian.
+Both actual inventories select exactly one host in the correct OS and
+`archiver` groups. Their SHA-256 values are
+`f0a99306e0c135500b2de34e5fef5fbd74230711697dff1cf60dcd3a870317e6`
+and
+`94f142511980a3e7de2dfe6023ccc674fd24a27e497a986aff0831c546b3f00e`.
+The source guest images and evidence remain retained. Debian has the same
+unset-password cloud-init warning with successful key-only SSH/sudo;
+its persistent NVRAM path is verified, while NVRAM filesystem metadata was
+inaccessible. Actual provider/requester records and runtime inputs are under
+the private `inputs/distribution-*` paths. Installation verdicts belong to
+M1 / T3, independently of this readiness handoff.
 
 ##### Closure Evidence
 
-External baseline delivery remains Open.
+Complete for the merged baseline and the observed two-family fresh source-build
+and distribution environment handoffs. M1 / T2–T3 own application acceptance;
+G3 separately records the selected private distribution input.
 
 #### G2 - Prepare and approve the existing server
 
@@ -1055,6 +1223,62 @@ The retained record contains no completed server-preparation/approval condition.
 ##### Closure Evidence
 
 Existing-server preparation and installation approval remain Open.
+
+#### G3 - Provide immutable Archiver distribution install inputs
+
+Origin: 6bf1b9d / G3
+GitHub Issue: none
+Status: Complete
+
+##### Summary
+
+The actual native Maven assembly selected under D8 supplies the built Archiver
+WAR distribution consumed by the proposed `archiver` operator. This is distinct
+from G1's shared OS/package baseline and guest provisionability. Public artifact
+publication is outside this private acceptance matrix.
+
+Responsible party: M1 implementation, consuming the selected native producer output.
+Affected work: M1 distribution-install path and whole-milestone completion.
+
+##### Completion Criteria
+
+- The actual producer repository and an immutable native artifact identity are supplied and readable by the authorized consumer through the private transport selected under D8.
+- All four WARs have recorded hashes and source provenance. The corresponding launcher, instance-layout, schema and service installation contract is identified from the producer's native files.
+- The selected inputs support a real distribution-only installation; the consumer need not compile the application or invent a positive payload to complete T3.
+
+##### Verification Results
+
+The provider's `docs/OPERATOR_MODEL.md`, at cloud-provision
+`0a2e070e3695be7899fa851dd8cacd3157ea91dc`, defines aa-env as the producer and
+`aa-distribution` as the WAR payload consumed by `P_archiver`. The current
+planning inspection at 2026-12-03T02:47:01Z did not identify a concrete Archiver
+distribution release, manifest or WAR set. Repository-name discovery alone
+does not prove absence elsewhere. No distribution artifact had been downloaded,
+installed or verified at that stage.
+
+On 2026-12-03 the source producer answered the current input request with
+`input-required`: it did not supply a published payload matching the selected
+source pins, four WAR hashes or a standalone distribution-consumer installation
+contract. The original response is retained privately in
+`work/m1-install-20261203/inputs/producer-response.json`. No build or
+publication was requested from the producer, and no alternate source was
+selected by that response. That observation did not complete G3.
+
+At 2026-12-03T08:36:21.433640Z, native controller receipts verified the private
+archive transferred from the completed Debian source cell:
+
+- Producer: `https://github.com/jeonghanlee/epicsarchiverap-maven`, commit `2fc12f01acc1d1d1d8604878a2004a0773d2b46a`, driven by env commit `d09dca7a604840bc3f8dcd9edd7a7434fdf6992e`.
+- Actual artifact: `aa-20261203-2fc12f01.tar.gz`, 457,450,515 bytes, SHA-256 `18db4631564d0582b0d73e90f0a21101b076a2bd6b8dfe5bd23563a852b58502`. This is retained native build output, not a substitute fixture or published release.
+- Internal WAR SHA-256: `mgmt` = `d23f74710b8ac366a0a989b70581b33731b31427165388c4a48f19397463ea08`; `engine` = `87264f83effb5aa1a24301aeb9efd6d7e90db26dae8a3e4c523a0582d17aee68`; `etl` = `f12c24d559d89a659317c38ba461477add0652fc97fcc05b85f0f11408651f2b`; `retrieval` = `b98c6dd668f164e8ee37044be2766f127e38e745540f197c5b0babbf76df1a42`. Native archive reads and the original target-file hashes agree for all four.
+- The Maven assembly's native `src/assembly/release.xml` supplies those WARs, four Tomcat Log4j JARs and `install_scripts/archappl_mysql.sql`. The matching pinned env's `CONFIG_SITE`, `CONFIG_SQL`, `RULES_FUNC`, `RULES_INSTALL`, `RULES_PROPERTIES`, `RULES_SQL` and `RULES_SYSTEMD` define instance expansion, configuration, schema, launcher and service installation. Override `ARCHAPPL_WARS_TARGET_PATH` and `SQL_AA_ORIG_SQL` to the extracted package; retain its pinned Maven checkout solely for the native installer's `src_version` metadata prerequisite. No Maven build is part of this consumer contract.
+- The private input file is `work/m1-install-20261203/inputs/distribution.json`; archive, original transfer receipt and native archive/WAR identity receipts are retained under the same workspace. Target-specific transport and guest identifiers remain private.
+
+##### Closure Evidence
+
+Complete under D8 on 2026-12-03: the actual native package is available with
+verified archive/WAR identities, source provenance and a matching native
+installation contract. This closes the input gate only; M1 / T3 separately
+records the actual consumer installation and reapply results on clean guests.
 
 ## Backlog
 

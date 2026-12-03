@@ -129,6 +129,7 @@ is the normative statement of content and order.
 | P_mariadb-tcp | `mariadb_tcp` | The same packages, listening on 127.0.0.1:3306 only |
 | P_sqlite | `sqlite` | Distribution SQLite command-line package |
 | P_archiver-build | `archiver_build` | [jeonghanlee/epicsarchiverap-env](https://github.com/jeonghanlee/epicsarchiverap-env) |
+| P_archiver | `archiver` | Native Maven distribution and matching pinned aa-env installation rules |
 | P_rt | `rt` | Debian PREEMPT_RT packages |
 | P_provenance | `provenance` | - |
 | P_python | `python` | OS package manager |
@@ -284,7 +285,7 @@ the `archiver_dev_uds` species runs on the socket-only default.
 
 ### Archiver
 
-Run `archiver_build` after `java`, `tomcat`, and `mariadb_uds` or `mariadb_tcp` (or `sqlite`
+For source-build installation, run `archiver_build` after `java`, `tomcat`, and `mariadb_uds` or `mariadb_tcp` (or `sqlite`
 for the SQLite species), or apply the whole species in one run:
 
 ```bash
@@ -483,6 +484,44 @@ configuration. A forced reinstall stops the running appliance before it builds,
 so a build stopped at that check leaves the previous appliance stopped; the
 build log names how to start it again.
 
+The `archiver` distribution species uses the same common, provenance, Python,
+EPICS, Java, Tomcat, and socket-only MariaDB operators. Its final `archiver`
+operator consumes a native Maven assembly without compiling the application.
+The species targets are `archiver.rocky8` and `archiver.debian13`; the operator
+targets use the `op.archiver` prefix. Supply the runtime inventory and the
+one-host `ANSIBLE_LIMIT` through the normal Make interface.
+
+The [distribution defaults](roles/archiver/defaults/main.yml) require explicit
+private values for `archiver_distribution_id`, `archiver_distribution_url`,
+`archiver_distribution_sha256`, and `archiver_distribution_war_sha256`.
+The WAR hash mapping has exactly the `mgmt`, `engine`, `etl`, and `retrieval`
+entries. The URL is HTTP(S) or an absolute `file:///` URL on the target.
+The archive contains those four WARs, `tomcat-log4j/log4j-*.jar`, and
+`install_scripts/archappl_mysql.sql`. Archive and WAR hashes are verified
+before appliance installation. A missing input or inconsistent hash fails
+the install; failed download and extraction attempts remain in the target cache.
+
+`archiver_env_ref` and `archiver_maven_src_tag` require full commits matching
+the selected payload. The pinned aa-env Make targets own configuration,
+storage, schema, instance expansion, and systemd installation. Their
+`src_version` prerequisite reads the Maven checkout's Git identity; the
+distribution operator obtains that checkout for metadata and runs no Maven
+goal. Site settings retain the shared `archiver_*` names for accounts,
+storage, JVM options, Channel Access, logging, and store policy. This species
+requires the MariaDB Unix socket and reads its password only on the target.
+
+The detached `archiver-install.service` records installation output in the
+journal and exits when installation finishes. Its cache is
+`/var/cache/ansible-provision/archiver`; its success
+sentinel, configuration stamp, and selected payload path are under
+`/var/lib/ansible-provision/archiver`. The running appliance uses
+`epicsarchiverap-maven.service`. An identical-input apply reports
+`ARCHIVER_INSTALL_SKIPPED` when `epicsarchiverap-maven.service` is active and
+all four JVMs are live.
+Configuration or artifact drift fails before a live appliance is restarted.
+`archiver_force_reinstall=true` explicitly selects replacement, preserving
+the preceding installation in a timestamped sibling directory.
+
 ## Species Assemblies
 
 | Assembly | Product |
@@ -496,6 +535,7 @@ build log names how to start it again.
 | `species/rtbase.yml` | P_rt on bare |
 | `species/ethercat.yml` | P_ethercat on the rtbase golden |
 | `species/archiver_dev_uds.yml` | P_archiver-build P_mariadb-uds P_tomcat P_java (P_epics or P_epics-build) P_python P_provenance on bare (`archiver_dev` is a deprecated alias) |
+| `species/archiver.yml` | P_archiver P_mariadb-uds P_tomcat P_java (P_epics or P_epics-build) P_python P_provenance on bare; explicit checksum-pinned native distribution |
 | `species/archiver_dev_tcp.yml` | P_archiver-build P_mariadb-tcp P_tomcat P_java (P_epics or P_epics-build) P_python P_provenance on bare |
 | `species/archiver_dev_sqlite.yml` | P_archiver-build P_sqlite P_tomcat P_java (P_epics or P_epics-build) P_python P_provenance on bare |
 | `species/archiver_server_sqlite.yml` | General-server prerequisite check followed by `archiver_dev_sqlite.yml` |

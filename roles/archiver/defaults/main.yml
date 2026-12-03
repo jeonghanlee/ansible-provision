@@ -1,0 +1,46 @@
+---
+# roles/archiver/defaults/main.yml
+# The consumer requires an explicitly selected native Maven assembly. Payload
+# locators and hashes belong in the site's private inputs, never in defaults.
+archiver_distribution_id: ""
+archiver_distribution_url: ""
+archiver_distribution_sha256: ""
+archiver_distribution_war_sha256:
+  mgmt: ""
+  engine: ""
+  etl: ""
+  retrieval: ""
+
+# Native aa-env installation rules and the Maven checkout used by src_version.
+# Neither the Maven wrapper nor an application compilation runs in this role.
+repo_archiver_env: "https://github.com/jeonghanlee/epicsarchiverap-env"
+archiver_env_ref: "d09dca7a604840bc3f8dcd9edd7a7434fdf6992e"
+archiver_maven_src_tag: "2fc12f01acc1d1d1d8604878a2004a0773d2b46a"
+path_archiver_env_src: "/opt/epicsarchiverap-dist-src"
+archiver_group: "mid"
+archiver_user: "mid-srv"
+archiver_gid: ""
+archiver_site_id: "als"
+archiver_install_parent: "/opt"
+archiver_storage_top: "/arch"
+archiver_java_heapsize: "256M"
+archiver_java_opts: ""
+archiver_root_logger_level: ""
+archiver_ca_addr_list: ""
+archiver_ca_auto_addr_list: ""
+archiver_store_sts_granularity: ""
+archiver_store_sts_hold: ""
+archiver_store_mts_granularity: ""
+archiver_store_mts_hold: ""
+archiver_store_lts_granularity: ""
+archiver_db_socket: "auto"
+archiver_db_name: "{{ mariadb_database | default('archappl') }}"
+archiver_db_user: "{{ mariadb_user | default('archappl') }}"
+archiver_db_password_file: "{{ mariadb_password_file | default('/etc/ansible-provision/mariadb-' ~ archiver_db_user ~ '.pass') }}"
+# Changed inputs are refused until the owner explicitly selects reinstallation.
+archiver_force_reinstall: false
+archiver_journal_dropin: "/etc/systemd/journald.conf.d/50-archiver.conf"
+archiver_journal_max_retention: "8week"
+archiver_journal_system_max_use: "1G"
+archiver_journal_rate_limit_interval: "30s"
+archiver_journal_rate_limit_burst: "10000"

@@ -34,6 +34,8 @@ operation above that baseline. The first-pass validation environment uses
      | nfs_sim    -> common, nfs_sim
      | rtbase     -> common, rt
      | ethercat   -> ethercat (on the rtbase golden)
+     | archiver   -> common, provenance, python, epics, java, tomcat,
+     |               mariadb_uds, archiver
      | archiver_dev_uds -> common, provenance, python, epics, java, tomcat,
      |                     mariadb_uds, archiver_build
      | archiver_dev_tcp -> archiver_dev_uds with mariadb_tcp in place of mariadb_uds
@@ -81,14 +83,15 @@ ansible-provision/
 |       |-- ubuntu24.yml             (epics_os_dir: ubuntu-24.04)
 |       `-- ubuntu26.yml             (epics_os_dir: ubuntu-26.04)
 |-- playbooks/
-|   |-- operators/                   (one playbook per operator, 20, and the deprecated mariadb alias)
-|   `-- species/                     (one assembly per species, 12, and the deprecated archiver_dev alias)
-`-- roles/                           (one role per operator, 20, and the optional proxy_check)
+|   |-- operators/                   (one playbook per operator, 21, and the deprecated mariadb alias)
+|   `-- species/                     (one assembly per species, 13, and the deprecated archiver_dev alias)
+`-- roles/                           (one role per operator, 21, and the optional proxy_check)
     |-- common/      rt/          provenance/  python/
     |-- proxy/       epics/       epics_build/
     |-- procserv/    conserver/   con/         java/        tomcat/
     |-- nfs_sim/     iocrunner/   testusers/   ethercat/
     |-- mariadb_uds/ mariadb_tcp/ sqlite/      archiver_build/
+    |-- archiver/                    (checksum-pinned native distribution)
     `-- proxy_check/                 (optional read-only precondition, not wired in)
 ```
 
