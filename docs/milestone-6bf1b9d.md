@@ -17,9 +17,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/ansible-provision, GitHub milestone Backlog
 
-Next session entry point: Review and commit the M1 completion record under separate git authority. Its implementation and documentation have verified origin/master landing. M2 can resume only after the existing-server owner completes G2; M3 remains Deferred under D2. No milestone is Ready.
+Next session entry point: Prepare M2's repository landing under separate git authority. Its revised VM plan and verification record passed the second-person review on 2026-12-03 with no findings. M2's new VM installation, functional checks and retained normal shutdown are verified; do not repeat them without a new reason. M1 and its completion record have verified origin/master landing. M3 remains Deferred under D2. No milestone is Ready.
 
-Remaining work: 2 of 7 milestones. Status tally: 5 Complete, 1 Blocked and 1 Deferred. One external gate is Open and two are Complete. Backlog contains no unassigned work. M1 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified.
+Remaining work: 2 of 7 milestones. Status tally: 5 Complete, 1 In progress and 1 Deferred. All three external gates are Complete; G2 is retired under D9. Backlog contains no unassigned work. M1 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified.
 
 Accepted ETL scheduler, journal recording and buffer functionality remains
 supported by its recorded evidence. The completed tooling work retains its
@@ -33,14 +33,14 @@ their recorded unknown or Incomplete outcomes.
 | Group | ID | Work unit | Type | Status | Ready | Deps | Done when / Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | Complete | No | G1, G3, D1, D8 | T1-T3, the corrected second-person pass and origin/master landing at 44c1272 are verified for both acquisition paths; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
-| Provisioning | M2 | Complete SQLite installation on the existing server | Milestone | Blocked | No | G2, D1 | Actual server installation, SQLite, IOC retrieval, restart and reapply checks pass; [detail](#m2---complete-sqlite-installation-on-the-existing-server) |
+| Provisioning | M2 | Complete SQLite installation on a dedicated VM | Milestone | In progress | No | D1, D9 | T2-T3, retained normal shutdown and the second-person pass are verified; the revised plan/result record awaits repository landing; [detail](#m2---complete-sqlite-installation-on-a-dedicated-vm) |
 | EPICS | M3 | Unify the EPICS-env release selector | Milestone | Deferred | No | D2 | Both roles and provenance use the effective selected release, including overrides; [detail](#m3---unify-the-epics-env-release-selector) |
 | Tools | M4 | Resolve final-record coverage after normal shutdown | Milestone | Complete | No | D1, D4, D6 | The declared final-record and identity checks have retained evidence and the shared issue closure is verified; [detail](#m4---resolve-final-record-coverage-after-normal-shutdown) |
 | Tools | M5 | Verify collection during source-store deletion | Milestone | Complete | No | D4, D7 | Actual deletion overlaps collection, native sizes and status are preserved, and retained-output evaluation agrees; [detail](#m5---verify-collection-during-source-store-deletion) |
 | Tools | M6 | Verify accumulation, restart and live measurement overlap | Milestone | Complete | No | D1, D4 | Remaining real measurement regressions have process-bound inputs, observed request intervals and native outcomes; [detail](#m6---verify-accumulation-restart-and-live-measurement-overlap) |
 | Tools | M7 | Reconcile ETL tooling evidence and close the consolidated issue | Milestone | Complete | No | M4, M5, M6, D1, D4, D5, D6 | Every surviving #54 criterion has evidence or a dated disposition, published content agrees, and closure is verified; [detail](#m7---reconcile-etl-tooling-evidence-and-close-the-consolidated-issue) |
 | Gate | G1 | Confirm the delivered middleware baseline and fresh verification environment | External gate | Complete | No | | Merged baseline identities and fresh Rocky 8.10/Debian 13 guest provisionability, private inventories and actual requester preflight are verified; [detail](#g1---confirm-the-delivered-middleware-baseline-and-fresh-verification-environment) |
-| Gate | G2 | Prepare and approve the existing server | External gate | Open | No | | Server owner confirms the proxy settings and installation approval; [detail](#g2---prepare-and-approve-the-existing-server) |
+| Gate | G2 | Prepare and approve the existing server | External gate | Complete | No | D9 | Retired on 2026-12-03: the dedicated VM replaces the existing-server target; neither former condition is claimed verified; [detail](#g2---prepare-and-approve-the-existing-server) |
 | Gate | G3 | Provide immutable Archiver distribution install inputs | External gate | Complete | No | D8 | The selected private native package has a verified archive identity, all four WAR hashes, source provenance and matching runtime installation contract; [detail](#g3---provide-immutable-archiver-distribution-install-inputs) |
 
 ### Decisions
@@ -55,6 +55,7 @@ their recorded unknown or Incomplete outcomes.
 | D6 | Define source #46 final-record refusal as detecting loss of receipt-backed application-file bytes or refusing an incomplete trailing record. Keep the changed-invocation and wrong-PID refusals in scope. Establishing whether an entire event disappeared before an independent capture is outside this criterion. Use M4's retained checks for the agreed scope. | 2026-11-26 |
 | D7 | Supersede D3 for M5 and resume its bounded T1 and T2 verification on a dedicated fixture VM. Preserve the selected fixture file and verify restoration after the controlled deletion case. | 2026-12-02 |
 | D8 | Use the actual native Maven package from the accepted Debian source-build cell as private distribution input for M1. Pin its archive and four WAR hashes and the matching env/Maven commits. Public producer publication is not required for this private acceptance matrix and remains outside scope. | 2026-12-03 |
+| D9 | Replace M2's existing-server target with one fresh dedicated Rocky Linux 8.10 VM and authorize its creation and real SQLite installation tests. Keep the source pins and functional acceptance criteria. Retire G2's existing-server proxy preparation and installation approval requirements; physical-server deployment is outside M2. Keep the VM running until testing and evidence handoff finish, then shut it down normally and retain all resources and evidence. | 2026-12-03 |
 
 ### Milestone Details
 
@@ -242,72 +243,114 @@ second-person review, G1/G3 and repository landing have evidence. There is no
 linked issue or outstanding external action for M1. The prior-state document
 retains the earlier operator increments, source refs and their measured scope.
 
-#### M2 - Complete SQLite installation on the existing server
+#### M2 - Complete SQLite installation on a dedicated VM
 
 Origin: 6bf1b9d / M2
 Identity History: none
 GitHub Issue: none
-Status: Blocked
+Status: In progress
 
 ##### Summary
 
-Apply `archiver_server_sqlite` to the existing general Rocky Linux 8.10 server
-and complete the server-specific acceptance checks. The assembly and its local
-and disposable-environment checks already have recorded results.
+Apply `archiver_server_sqlite` to one fresh dedicated Rocky Linux 8.10 VM
+and complete the general-server SQLite acceptance checks. D9 replaces the
+existing-server target; the prior assembly and disposable-environment results
+remain prerequisite evidence, separately from this new installation. The new
+installation, functional checks and retained normal VM shutdown passed on
+2026-12-03. The revised plan and result record passed the second-person review
+with no findings and require repository landing before the milestone becomes
+Complete.
 
 ##### Scope
 
-Use the existing server's sudo policy and owner-managed proxy settings. Verify
-the installed SQLite appliance through the actual assembly, IOC and retrieval
-paths, restart and same-input reapply.
+Use the VM's existing login account and sudo policy, with
+`common_manage_sudo=false` and `chrony_ptp_kvm=false`. Retain env source
+`e2ade5a184098379424ed87972ff308490eeedec` and Maven source
+`af2e734857dab01105576086adeca0d4f318d6ee`. Verify the installed SQLite
+appliance through the actual Make assembly, unchanged three-PV IOC fixture,
+independent CA observations and retrieval, normal restart and same-input reapply.
 
-Out of scope: proxy configuration ownership, account access changes and MariaDB removal.
+Out of scope: physical-server deployment, proxy configuration ownership,
+account access changes, MariaDB removal, a second OS matrix, long observations
+and new test tooling.
 
 ##### Completion Criteria
 
 - [x] Local assembly contract and the optional proxy-check role have recorded passing checks.
-- [ ] The assembly installs on the existing server after G2 completes.
-- [ ] SQLite contains `PVTypeInfo`, `PVAliases`, `ArchivePVRequests` and `ExternalDataServers`, and the service account can access them.
-- [ ] Four JVMs run, the appliance becomes ready, and a health run triggered by its timer succeeds.
-- [ ] Three changing numeric IOC PVs are collected and retrieved, with new data after restart.
-- [ ] Same-pin reapply succeeds without installation drift.
+- [x] The assembly installs on the fresh dedicated Rocky Linux 8.10 VM at the fixed source pins.
+- [x] SQLite contains `PVTypeInfo`, `PVAliases`, `ArchivePVRequests` and `ExternalDataServers`, and the service account can access them.
+- [x] Four JVMs run, the appliance becomes ready, and a health run triggered by its timer succeeds.
+- [x] Three changing numeric IOC PVs are collected and retrieved, with new data after restart.
+- [x] Same-pin reapply succeeds without installation drift.
 
 ##### Dependencies And Decisions
 
-- G2 is Open. Resume as In progress after server preparation and installation approval.
+- D9 removes M2's G2 dependency and resumes its authorized In progress status on 2026-12-03. G2's former conditions are retired, not verified.
 - The 2026-10-11 accepted assembly removes the proxy readiness gate and keeps the optional role available.
 - The separate completed three-PV installation VM result is available as prior evidence.
 
 ##### Implementation Plan
 
 Plan Status: accepted
-Plan Acceptance: 2026-10-10, amended on 2026-10-11 to remove proxy-check wiring from the assembly.
-Implementation Authorization: local implementation and disposable checks were authorized and executed; existing-server installation awaits G2.
-Superseded Plan Artifacts: the earlier proxy-gated assembly design.
+Plan Acceptance: 2026-10-10, amended on 2026-10-11 to remove proxy-check wiring; on 2026-12-03 the explicit direction to create a VM and test selects the revised dedicated-VM target under D9.
+Implementation Authorization: 2026-12-03 explicit direction to create a VM and test authorizes VM preparation, actual SQLite installation and the retained functional checks, followed by normal shutdown with all resources retained.
+Superseded Plan Artifacts: the earlier proxy-gated assembly design and the existing-server target with G2 preparation and approval requirements.
 
-1. Confirm the original server and owner-approved inputs when G2 completes.
-2. Apply the unchanged server assembly through its normal entry point.
-3. Run installation, retrieval, restart and reapply acceptance on that server.
+1. Request one fresh Rocky Linux 8.10 VM from its provider, subject to the provider's capacity check. Verify the assigned UUID, OS, key-only access and existing sudo policy; preserve its private inventory and fixed source inputs under ignored `work/`.
+2. Apply the unchanged `archiver_server_sqlite.rocky8` Make target with the real one-host inventory and private fixed inputs. Retain the native installation receipt and installed source identities.
+3. Use the shipped `tests/archiver-install/target-check.py` and unchanged `tests/archiver-soak/fixtures/aasoak.db` for SQLite access, four JVMs, readiness, a completed timer-triggered health invocation, and three PVs with at least 60 independently observed updates each. Compare exact numeric values and timestamps within 1,000 ns using finalized CA and HTTP evidence.
+4. Stop and start the appliance once; retain the stopped state and process lifetimes. Verify the original retrieval interval persists and new collection occurs after the recorded startup boundary. Reapply the identical Make command once; verify build skip, unchanged nonempty deployed-file populations, stamp and JVM/service lifetimes, and fresh retrieval after reapply.
+5. Stop the fixture, preserve the complete private evidence and configuration, and send the provider a finished notice. Verify normal VM shutdown and retention of its definition, disks, seed, NVRAM where applicable, reservation and evidence. Record actual results here; repository landing requires separate git authority.
 
 ##### Test Plan
 
 | Label | Layer | Method | Environment | Expected Result |
 | --- | --- | --- | --- | --- |
 | T1 | Existing prerequisite evidence | Reuse the recorded assembly and optional proxy-check results. | Retained real records | Existing implementation coverage is identified. |
-| T2 | Installation | Apply the server assembly with the owner's proxy settings. | Existing server | Installation succeeds at the selected pins. |
-| T3 | Functional acceptance | Inspect tables, processes and readiness, verify a successful timer-triggered health run, query three real IOC PVs, restart and reapply. | Existing server | Every declared server acceptance condition passes. |
+| T2 | Installation | Apply the shipped general-server Make assembly once with fixed source pins and the private one-host inputs. | Fresh dedicated Rocky Linux 8.10 VM | Installation succeeds at the selected pins without changing the existing access policy. |
+| T3 | Functional acceptance | Execute the shipped target-check modes for tables, JVMs, readiness, timer-triggered health, real three-PV CA/retrieval comparison, one normal restart and one identical-input reapply. Freeze evidence before saved comparisons; stop the fixture and retain the VM after normal shutdown. | The same dedicated VM | Every declared SQLite acceptance condition passes; missing evidence stays Incomplete and confirmed violations stay Failed. |
 
 ##### Verification Results
 
 | Label | Observed At | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
 | T1 | 2026-10-11 | Controller and dedicated Rocky/Debian guests | Passed within the recorded scope | Assembly checks 10/10, optional role cases 21/21 on Rocky and 7/7 on Debian. Complete original records are in History. |
-| T2 | Not run | Existing server | Pending | Requires G2. |
-| T3 | Not run | Existing server | Pending | Requires G2 and the actual installation. |
+| T2 | 2026-12-03T21:24:04.622888Z | Fresh dedicated Rocky Linux 8.10 VM, 2 vCPU, 4 GiB configured RAM and 48 GiB disk | Passed | Actual `archiver_server_sqlite.rocky8` Make/Ansible installation returned 0: 26 ok, 8 changed, 0 failed and 0 unreachable. Installed env and Maven identities match both full pins. Existing key-only access, sudo and cloud-init completion were verified before installation. Native receipts and fixed inputs are under `work/m2-sqlite-20261203/`. |
+| T3 | 2026-12-03T21:34:45.214465Z | The same dedicated VM; real shipped collector and unchanged 110-record IOC fixture | Passed | SQLite tables and service-account access, four JVMs, HTTP readiness and a completed timer-triggered health invocation passed. Three saved comparisons passed with native status 0: initial collection, the same old interval after normal restart, and new post-restart collection. Every selected PV had 61 independent CA records and 60 value changes per new window; every reference matched retrieval within the fixed 1,000 ns tolerance. Identical-input reapply returned 0 with 24 ok, 0 changed, 0 failed and 0 unreachable, and `ARCHIVER_BUILD_SKIPPED`. Four built WARs, all 3,527 deployed files, stamp, JVM/service lifetimes and original sudo policy remained unchanged. Fresh post-reapply data was verified without registration; the fixture stopped. Normal VM shutdown and full resource retention were then verified. |
+
+The shipped collector SHA-256 is
+`5463cdece56901c81bdd03537d45210ad972060b8bd4f504222c10bd7b969cf4`;
+the unchanged fixture SHA-256 is
+`c0a70bbd3b4e9bf9b37df6ad3cb6fb5b78889c5dc1bac172ce738b5619d2e1b5`.
+Each comparison used a separately verified copy of finalized CA/HTTP evidence;
+original membership and hashes were checked again afterward. The bounded final
+evaluation completed at 2026-12-03T21:32:59.675234Z with every declared assertion
+passing. Its native controller receipt and selected results are in
+`work/m2-sqlite-20261203/controller/evaluate-summary/`.
+
+Complete raw evidence, configuration and replay copies remain in the retained
+VM's root-owned `/var/tmp/archiver-install/` tree, containing 745 frozen files.
+The membership/hash manifests and final evaluation are separate root-only
+files on that VM. Controller command receipts, exact private target mapping
+and provider creation/shutdown records remain under the same ignored workspace;
+`evidence-locations.json` resolves their locations. No full raw archive is
+required on the controller. The shutdown verification is retained as
+`inputs/provider-shutdown-verification.json`; it records `shut off`, matching
+UUID and retained definition, disk, seed, reservation and creation record.
+This BIOS guest has no NVRAM.
 
 ##### Closure Evidence
 
-The existing-server installation and functional checks remain outstanding.
+All required installation and functional checks passed on the newly created VM,
+and normal shutdown with all resources and evidence retained is verified.
+D9 removes physical-server installation from this scope; no physical-server
+result is claimed. No application code or test tool changed for this run.
+
+The 2026-12-03 standalone second-person pass on the revised VM plan and
+verification record returned no findings. Status remains In progress until
+the revised record has repository landing evidence. Commit and push require
+separate git authority; neither functional success nor the VM provider's
+response supplies that authority.
 
 #### M3 - Unify the EPICS-env release selector
 
@@ -1212,15 +1255,16 @@ G3 separately records the selected private distribution input.
 
 Origin: 6bf1b9d / G2
 GitHub Issue: none
-Status: Open
+Status: Complete
 
 ##### Summary
 
-The existing server's owner prepares the proxy environment, DNF and Maven
-settings and approves appliance installation on that server.
+Former condition: the existing server's owner prepares the proxy environment,
+DNF and Maven settings and approves appliance installation on that server.
+D9 replaces that deployment target with a fresh dedicated VM.
 
 Responsible party: existing-server configuration owner.
-Affected work: M2.
+Affected work: M2 before D9; no remaining dependent work.
 
 ##### Completion Criteria
 
@@ -1233,7 +1277,11 @@ The retained record contains no completed server-preparation/approval condition.
 
 ##### Closure Evidence
 
-Existing-server preparation and installation approval remain Open.
+Retired under D9, Decision Date: 2026-12-03. Both former checks are waived:
+existing-server proxy/DNF/Maven preparation and approval to install on that
+server. Neither was verified. M2's dependency is removed in the same change;
+the explicit VM creation and testing instruction authorizes the replacement
+environment, without claiming physical-server acceptance.
 
 #### G3 - Provide immutable Archiver distribution install inputs
 
