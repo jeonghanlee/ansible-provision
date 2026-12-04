@@ -143,6 +143,32 @@ is the normative statement of content and order.
 | P_testusers | `testusers` | - |
 | P_ethercat | `ethercat` | [jeonghanlee/ethercat-env](https://github.com/jeonghanlee/ethercat-env) (bundle) |
 
+### EPICS release query
+
+The internal `playbooks/queries/epics_release.yml` interface resolves an EPICS
+release on the controller for exactly one selected inventory host. Supply the
+same ordered inventory sources and supported variables as the intended
+application, plus `epics_release_acquisition=distribution|source` and a private
+`epics_release_output_path`. It gathers no guest facts and makes no guest
+connection or change.
+
+The shared query default is in `roles/epics_release/defaults/main.yml`:
+`epics_env_version` defaults to `1.5.0`, with `epics_env_tag` as a compatibility
+fallback. Equal values are accepted; empty, whitespace-containing and
+conflicting values fail. The result is one mode-0600 UTF-8 JSON object with
+exactly `schema=1`, `epics_env_version`, `acquisition`, `repository` and
+`checkout_path`. The caller must use fresh output and validate its complete
+schema. Repository and checkout defaults come from the acquisition's parent
+defaults as data, with normal inventory/extra-vars overrides.
+
+This is a prepared interface. The application roles still use their existing
+selector defaults, and the EPICS producer still writes its existing record
+form. Parent activation and expanded provenance require the compatible cloud
+consumer handoff. The query adds no operator/Make target or EPICS CLI option;
+IOC-runner `-r` is unchanged. The
+[architecture decision](docs/decisions/ADR-20261204-epics-release-contract.md)
+defines the staged contract.
+
 ### Java
 
 Run `java` after `common`, using the existing runtime inventory:

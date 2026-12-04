@@ -1,0 +1,19 @@
+---
+# roles/epics_release/tasks/main.yml
+- name: Validate the effective EPICS release selector
+  ansible.builtin.assert:
+    that:
+      - epics_env_version is string
+      - epics_env_version | length > 0
+      - epics_env_version is not search('\s')
+      - epics_env_tag is not defined or epics_env_tag == epics_env_version
+    fail_msg: >-
+      EPICS release selectors must be nonempty strings without whitespace;
+      epics_env_version and epics_env_tag must agree when both are supplied.
+    quiet: true
+  tags: [epics_release]
+
+- name: Show the effective EPICS release selector
+  ansible.builtin.debug:
+    msg: "EPICS_RELEASE_SELECTED={{ epics_env_version }}"
+  tags: [epics_release]

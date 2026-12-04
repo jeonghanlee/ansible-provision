@@ -84,10 +84,12 @@ ansible-provision/
 |       `-- ubuntu26.yml             (epics_os_dir: ubuntu-26.04)
 |-- playbooks/
 |   |-- operators/                   (one playbook per operator, 21, and the deprecated mariadb alias)
+|   |-- queries/                     (controller-only internal interfaces)
 |   `-- species/                     (one assembly per species, 13, and the deprecated archiver_dev alias)
-`-- roles/                           (one role per operator, 21, and the optional proxy_check)
+`-- roles/                           (operator roles, internal epics_release and optional proxy_check)
     |-- common/      rt/          provenance/  python/
     |-- proxy/       epics/       epics_build/
+    |-- epics_release/               (shared read-only selector; prepared query use)
     |-- procserv/    conserver/   con/         java/        tomcat/
     |-- nfs_sim/     iocrunner/   testusers/   ethercat/
     |-- mariadb_uds/ mariadb_tcp/ sqlite/      archiver_build/
@@ -206,6 +208,44 @@ existence guard: skip when the installed binary is present
   └── raw shell:
         git clone → make targets → install → rm -rf src/
 ```
+
+### EPICS Release Query
+
+The internal `epics_release` role owns a literal default `1.5.0` and the
+canonical `epics_env_version` default expression with `epics_env_tag` fallback.
+It validates effective inputs through normal Ansible precedence and refuses
+empty, whitespace-containing or conflicting selectors without setting a cached
+host fact.
+
+`playbooks/queries/epics_release.yml` loads that role against exactly one host
+from the caller's ordered inventory sources. It runs assertions on the
+controller and delegates the sole result write to the controller with
+privilege escalation disabled. It gathers no facts or guest data.
+
+```text
+Ordered inventory + selected host + supported caller variables
+  -> actual epics_release role and read-only guard
+  -> effective repository/path, using only needed parent-default data
+  -> private controller JSON result, mode 0600
+```
+
+The query accepts `epics_release_acquisition=distribution|source` and
+`epics_release_output_path`. Distribution selects `repo_epics` and
+`path_epics_local`; source selects `repo_epics_source` and
+`path_epics_source_src` plus `/EPICS-env`. Parent defaults are parsed as data
+and restricted to those keys; their legacy selector declarations do not enter
+the resolver's variable space.
+
+Output contains exactly integer `schema=1` and nonempty strings
+`epics_env_version`, `acquisition`, `repository` and `checkout_path`.
+The caller supplies fresh output, checks freshness/types/keys and freezes
+inputs with the result. Failed validation produces no result.
+
+The query is prepared while both application roles keep their existing
+defaults and producer behavior. Shared parent dependencies, removal of those
+defaults and expanded EPICS provenance follow the compatible cloud consumer
+landing. The [contract ADR](decisions/ADR-20261204-epics-release-contract.md)
+defines that activation order and the later trusted-reuse boundary.
 
 ### EPICS Binary Distribution
 
@@ -412,7 +452,8 @@ group_vars or carry its own complete group_vars tree.
 | `epics_ioc_engineers` | Ansible / group_vars/all.yml |
 | `path_ioc_runner_root` | Ansible / group_vars/all.yml (derived from `epics_ioc_engineers[0]`) |
 | `nfs_sim_user` / `nfs_sim_group` / `nfs_sim_namespace` | Ansible / roles/nfs_sim/defaults (override via inventory vars) |
-| `epics_env_version` / `epics_base_version` | Ansible / group_vars/all.yml |
+| `epics_env_version` / `epics_env_tag` | Ansible / current parent-role defaults; prepared query uses `roles/epics_release/defaults/main.yml` |
+| `epics_base_version` | Ansible / `roles/epics/defaults/main.yml` |
 | `chrony_*` (`driftfile`, `makestep`, `rtcsync`, `logdir`, `minpoll`, `maxpoll`, `keyfile`, `leapsectz`, `ptp_kvm`) | Ansible / group_vars/all.yml (empty poll/keyfile/leapsectz omit the directive; `ptp_kvm` false stops adding the KVM PTP refclock and leaves its module and udev files in place) |
 | `con_version` / `procserv_version` / `conserver_version` / `ioc_runner_version` | Ansible / group_vars/all.yml (branch, tag, or commit; empty clones default HEAD) |
 | `repo_epics` / `epics_install_group` | Ansible / group_vars/all.yml (empty group leaves the install root owned by the IOC engineer) |

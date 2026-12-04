@@ -1,0 +1,4 @@
+---
+# roles/epics_release/defaults/main.yml
+_epics_env_default_version: "1.5.0"
+epics_env_version: "{{ epics_env_tag | default(_epics_env_default_version) }}"

@@ -1,0 +1,62 @@
+---
+# playbooks/queries/epics_release.yml
+- name: Resolve the EPICS release on the controller
+  hosts: all
+  gather_facts: false
+  become: false
+  vars:
+    _epics_release_parent_role: "{{ 'epics' if epics_release_acquisition == 'distribution' else 'epics_build' }}"
+    _epics_release_default_keys: >-
+      {{ ['repo_epics', 'path_epics_local'] if epics_release_acquisition == 'distribution'
+         else ['repo_epics_source', 'path_epics_source_src'] }}
+    _epics_release_parent_defaults: >-
+      {{ lookup('ansible.builtin.file', playbook_dir + '/../../roles/' +
+                _epics_release_parent_role + '/defaults/main.yml')
+         | from_yaml | dict2items | selectattr('key', 'in', _epics_release_default_keys) | items2dict }}
+    _epics_release_repository: >-
+      {{ repo_epics | default(_epics_release_parent_defaults.repo_epics)
+         if epics_release_acquisition == 'distribution'
+         else repo_epics_source | default(_epics_release_parent_defaults.repo_epics_source) }}
+    _epics_release_checkout: >-
+      {{ path_epics_local | default(_epics_release_parent_defaults.path_epics_local)
+         if epics_release_acquisition == 'distribution'
+         else (path_epics_source_src | default(_epics_release_parent_defaults.path_epics_source_src)) + '/EPICS-env' }}
+  pre_tasks:
+    - name: Validate the controller query context
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - epics_release_acquisition is defined
+          - epics_release_acquisition in ['distribution', 'source']
+          - epics_release_output_path is defined
+          - epics_release_output_path is string
+          - epics_release_output_path | length > 0
+        fail_msg: "EPICS release queries require one host, an acquisition and a private controller output path."
+        quiet: true
+  roles:
+    - role: epics_release
+  tasks:
+    - name: Validate the effective EPICS repository and checkout
+      ansible.builtin.assert:
+        that:
+          - _epics_release_repository is string
+          - _epics_release_repository | length > 0
+          - _epics_release_checkout is string
+          - _epics_release_checkout | length > 0
+        fail_msg: "The effective EPICS repository and checkout path must be nonempty strings."
+        quiet: true
+
+    - name: Write the private controller EPICS release result
+      ansible.builtin.copy:
+        dest: "{{ epics_release_output_path }}"
+        mode: "0600"
+        content: >-
+          {{ {'schema': 1, 'epics_env_version': epics_env_version,
+              'acquisition': epics_release_acquisition,
+              'repository': _epics_release_repository,
+              'checkout_path': _epics_release_checkout} | to_json }}
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
