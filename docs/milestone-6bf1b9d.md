@@ -17,9 +17,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/ansible-provision, GitHub milestone Backlog
 
-Next session entry point: Review and commit the M2 completion record under separate git authority. Its revised VM plan, verification results and review record have verified origin/master landing at 98af87b. All currently authorized installation and runtime verification work is complete; do not repeat it without a new reason. M3 remains Deferred under D2 and needs a new dated decision and accepted, authorized plan before implementation. No milestone is Ready.
+Next session entry point: Read M3's accepted plan20261204_201025, preparation authorization auth20261204_201314 and completed preparation reader report rev20261204_203047 in the indexed review session. The one bounded default-distribution query and preparation reader review are complete at their stated scope. Obtain separate Git authority and actual immutable preparation landing before cloud handoff. Parent defaults and the six-field EPICS producer remain unchanged. G4 still requires the compatible cloud consumer's actual verification and landing before parent/producer activation. No milestone is Ready. Do not reopen completed M1/M2 verification or repository landing.
 
-Remaining work: 1 of 7 milestones. Status tally: 6 Complete and 1 Deferred. All three external gates are Complete; G2 is retired under D9. Backlog contains no unassigned work. M1, M2 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified. This M2 completion update still requires its document review and separate repository landing.
+Remaining work: 1 of 7 milestones. Status tally: 6 Complete and 1 Blocked. Three external gates are Complete and G4 is Open; G2 is retired under D9. Backlog contains no unassigned work. M1, M2 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified. M3's contract review and authorized preparation have results at their stated scope; staged consumer/producer handoffs and full T1-T6 acceptance remain.
 
 Accepted ETL scheduler, journal recording and buffer functionality remains
 supported by its recorded evidence. The completed tooling work retains its
@@ -34,7 +34,7 @@ their recorded unknown or Incomplete outcomes.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | Complete | No | G1, G3, D1, D8 | T1-T3, the corrected second-person pass and origin/master landing at 44c1272 are verified for both acquisition paths; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
 | Provisioning | M2 | Complete SQLite installation on a dedicated VM | Milestone | Complete | No | D1, D9 | T1-T3, retained normal shutdown, the second-person pass and origin/master landing at 98af87b are verified; [detail](#m2---complete-sqlite-installation-on-a-dedicated-vm) |
-| EPICS | M3 | Unify the EPICS-env release selector | Milestone | Deferred | No | D2 | Both roles and provenance use the effective selected release, including overrides; [detail](#m3---unify-the-epics-env-release-selector) |
+| EPICS | M3 | Unify the EPICS-env release selector | Milestone | Blocked | No | G4, D10, D11, D12, D13 | Shared query preparation has one real bounded result; immutable preparation landing and compatible cloud consumer precede parent/producer activation; [detail](#m3---unify-the-epics-env-release-selector) |
 | Tools | M4 | Resolve final-record coverage after normal shutdown | Milestone | Complete | No | D1, D4, D6 | The declared final-record and identity checks have retained evidence and the shared issue closure is verified; [detail](#m4---resolve-final-record-coverage-after-normal-shutdown) |
 | Tools | M5 | Verify collection during source-store deletion | Milestone | Complete | No | D4, D7 | Actual deletion overlaps collection, native sizes and status are preserved, and retained-output evaluation agrees; [detail](#m5---verify-collection-during-source-store-deletion) |
 | Tools | M6 | Verify accumulation, restart and live measurement overlap | Milestone | Complete | No | D1, D4 | Remaining real measurement regressions have process-bound inputs, observed request intervals and native outcomes; [detail](#m6---verify-accumulation-restart-and-live-measurement-overlap) |
@@ -42,6 +42,7 @@ their recorded unknown or Incomplete outcomes.
 | Gate | G1 | Confirm the delivered middleware baseline and fresh verification environment | External gate | Complete | No | | Merged baseline identities and fresh Rocky 8.10/Debian 13 guest provisionability, private inventories and actual requester preflight are verified; [detail](#g1---confirm-the-delivered-middleware-baseline-and-fresh-verification-environment) |
 | Gate | G2 | Prepare and approve the existing server | External gate | Complete | No | D9 | Retired on 2026-12-03: the dedicated VM replaces the existing-server target; neither former condition is claimed verified; [detail](#g2---prepare-and-approve-the-existing-server) |
 | Gate | G3 | Provide immutable Archiver distribution install inputs | External gate | Complete | No | D8 | The selected private native package has a verified archive identity, all four WAR hashes, source provenance and matching runtime installation contract; [detail](#g3---provide-immutable-archiver-distribution-install-inputs) |
+| Gate | G4 | Provide compatible EPICS provenance consumers | External gate | Open | No | D12 | The cloud-provision owner supplies the compatible validator/default-reader revision, actual verification and landed commit before the producer emits expanded records; [detail](#g4---provide-compatible-epics-provenance-consumers) |
 
 ### Decisions
 
@@ -56,6 +57,10 @@ their recorded unknown or Incomplete outcomes.
 | D7 | Supersede D3 for M5 and resume its bounded T1 and T2 verification on a dedicated fixture VM. Preserve the selected fixture file and verify restoration after the controlled deletion case. | 2026-12-02 |
 | D8 | Use the actual native Maven package from the accepted Debian source-build cell as private distribution input for M1. Pin its archive and four WAR hashes and the matching env/Maven commits. Public producer publication is not required for this private acceptance matrix and remains outside scope. | 2026-12-03 |
 | D9 | Replace M2's existing-server target with one fresh dedicated Rocky Linux 8.10 VM and authorize its creation and real SQLite installation tests. Keep the source pins and functional acceptance criteria. Retire G2's existing-server proxy preparation and installation approval requirements; physical-server deployment is outside M2. Keep the VM running until testing and evidence handoff finish, then shut it down normally and retain all resources and evidence. | 2026-12-03 |
+| D10 | Supersede D2's deferral of M3 and return it to Not started for detailed plan preparation. Keep the existing milestone identity, scope and completion criteria. Design selection, plan acceptance, test-budget acceptance and implementation authorization remain separate; no implementation or VM creation is authorized by this decision. | 2026-12-04 |
+| D11 | Use epics_env_version as M3's canonical release input for both roles, retaining default 1.5.0. Keep epics_env_tag as a compatibility fallback when the canonical input is not explicitly supplied. Accept equal explicit values and reject conflicting values before provisioning. This selects the input policy only; the provenance format, shared-default mechanism, source reuse policy, test budget, full plan acceptance and implementation authorization remain unsettled. | 2026-12-04 |
+| D12 | Select the coordinated scope for M3: develop the provenance and shared-selector changes together with cloud-provision rather than add an independent current-installation provenance format. The ansible-provision session owns this canonical contract and its producer changes; the cloud-provision session owns its consumer plan and files. Authorize joint planning and information exchange. Exact contract agreement, plan acceptance, test-budget acceptance and implementation authority remain separate; neither session may edit the other's files or grant the other's permissions. | 2026-12-04 |
+| D13 | Approve the exact M3-joint-r2 contract agreed by both repositories, including Q4's standalone/reuse policy and Q5's revised verification budget, and direct both sides to proceed together. Required pre-implementation review and staged compatibility handoffs still apply. This does not nominate formal review roles, waive its session-entry procedure, authorize a superseding plan or grant Git/history/remote-write authority. Each repository's owner remains responsible for its own execution. | 2026-12-04 |
 
 ### Milestone Details
 
@@ -360,70 +365,496 @@ streams.
 
 Complete on 2026-12-03: T1-T3, review, the replacement environment under D9,
 retained normal VM shutdown and repository landing have evidence. M2 has no
-linked issue or outstanding external action. The remaining M3 work stays
-Deferred under D2. This completion update is separate from the already landed
-plan and verification record and awaits its own document review and repository
-landing under separate git authority.
+linked issue or outstanding external action. Its separate completion record
+subsequently landed in `a78c683b91bcb2c5ae998e1b2402e5b1d4857e49`; the native
+post-fetch comparison at 2026-12-04T02:29:28.437747Z returned 0 with identical
+HEAD/upstream commits, 0/0 ahead/behind and a clean working tree. The receipt is
+`work/m2-sqlite-20261203/controller/closure-git-landing/receipt.json`.
+M2 requires no further closure operation. D10 separately resumes M3 planning.
 
 #### M3 - Unify the EPICS-env release selector
 
 Origin: 6bf1b9d / M3
 Identity History: none
 GitHub Issue: none
-Status: Deferred
+Status: Blocked
 
 ##### Summary
 
 The `epics` and `epics_build` roles currently select the release through
 `epics_env_version` and `epics_env_tag`. Unify selection and verify that provenance
 records the effective value, including an inventory or extra-vars override.
+D10 resumes plan preparation on 2026-12-04. D11 selects the canonical input and
+legacy compatibility policy; D12 selects coordinated planning with
+`cloud-provision`. D13 records approval and execution direction for that exact
+r2 contract. Formal review retained that exact contract without correction.
+Authorized resolver/query preparation is implemented with one actual bounded
+default-distribution controller query. Preparation reader report
+rev20261204_203047 records PASS with zero in-scope findings; immutable
+preparation landing, activation and full T1-T6 acceptance remain.
 
 ##### Scope
 
-Select one variable and its location, update both role readers and provenance,
-and update their documentation. Retain tag selection for `epics`, tag-first and
-branch-fallback selection for `epics_build`, and standalone role usability.
+Use `epics_env_version` as the canonical input with `epics_env_tag` compatibility
+under D11. Settle the shared default location, update both role readers and
+provenance, and update their documentation. Coordinate the compatible
+`cloud-provision` manifest validator, checkout selection and bake selector reader
+under D12. Retain tag selection for `epics`, tag-first and branch-fallback
+selection for `epics_build`, and standalone role usability.
 
-Out of scope: site modules, the EPICS Base selector and another repository's bake implementation.
+Out of scope: site modules, changes to the EPICS Base selector, unrelated bake
+behavior, automatic upgrades of existing installations, a second OS runtime
+matrix, repeated M1/M2 acceptance, and editing another session's repository.
+Only the owning cloud-provision session changes that repository's files.
 
 ##### Completion Criteria
 
 - [ ] One override changes the release used by both roles.
 - [ ] Provenance records the effective release with and without an override.
 - [ ] Every species playbook passes its syntax check.
+- [ ] The coordinated consumer accepts the agreed old/new record forms, both supported EPICS repository identities and the effective bake selector; both repository owners report their own verification and landing.
 
 ##### Dependencies And Decisions
 
-- D2 defers this implementation. A new accepted plan selects the variable and readers.
+- D10 supersedes D2 for M3 on 2026-12-04. The selected action authorizes detailed planning only.
+- D11 selects the canonical input and legacy compatibility policy on 2026-12-04; it does not accept the full plan or authorize implementation.
+- D12 selects coordinated producer/consumer planning on 2026-12-04. The separate-provenance alternative is no longer the selected scope.
+- D13 records owner approval of r2, Q4 and the revised budget, with explicit direction to proceed together. The selected L / Mode B / hybrid session and contract review are complete; existing authority is recorded against the final named mapping and is not requested again.
+- G4 is a behavioral compatibility dependency: the observed external parser rejects the proposed record expansion. While G4 is Open, M3 is Blocked; resume as Not started when the consumer handoff completes. Authorized resolver/query preparation retains old parent defaults and producer behavior before that handoff.
+- The source facts below were inspected at repository baseline `a78c683b91bcb2c5ae998e1b2402e5b1d4857e49`. They are code observations, not new runtime test results.
+- The exact r2 scope and budget have owner approval under D13. Both owners' direct progress instructions have been observed; neither peer message supplies the other's permission. The owner separately selected the session roles and workflow, recorded in its README.
 
 ##### Implementation Plan
 
-Plan Status: draft
-Plan Acceptance: none
-Implementation Authorization: none
+Plan Status: accepted
+Plan Acceptance: 2026-12-04; D13 accepts the exact M3-joint-r2 contract, Q4 and revised budget. Final conv20261204_200435 retains those bytes; plan20261204_201025 maps that same accepted contract to files without superseding its technical scope.
+Implementation Authorization: 2026-12-04; auth20261204_201314 records the owner's existing direction against plan20261204_201025 for P001-P005 and P006's evidence/reporting subset. P007-P014 are not released; their staged prerequisites remain. No Git action, immutable handoff before actual landing or premature expanded-record emission is authorized.
 Superseded Plan Artifacts: none
 
-1. Inventory both selectors, role readers, provenance and documentation.
-2. Select the common variable and preserve supported source-ref behavior.
-3. Apply the selected change and verify its actual consumers.
+###### Current Implementation And Constraints
+
+| Area | Observed Source | Consequence For The Plan |
+| --- | --- | --- |
+| Distribution | `roles/epics/defaults/main.yml` defines `epics_env_version=1.5.0`; `roles/epics/tasks/main.yml` uses it for the Git tag, sparse tree and activation path. | One effective value must reach every one of these consumers. |
+| Source build | `roles/epics_build/defaults/main.yml` defines `epics_env_tag=1.5.0`; its tasks embed that value in the detached worker. | Renaming a default alone cannot establish that the worker uses the override. |
+| Ref resolution | The worker first checks out `refs/tags/<selector>`, then tries the exact selector. | Preserve this existing sequence; do not add implicit `release-` rewriting. Distribution remains tag-based. |
+| Shared values | `inventory/group_vars/all.yml` owns shared inventory inputs, but a custom inventory can omit it. | An inventory-only default would not preserve standalone role use; shared default loading must be tested through actual Ansible role loading. |
+| Installed source tree | The source launch guard accepts any matching `setEpicsEnv.bash` below the install root. | A different selector may be hidden by an existing tree. This is an unverified runtime risk to cover explicitly, not an observed failed installation. |
+| Provenance | The distribution role calls `record-iocrunner-source app_epics`; the source role has no recorder call. | Add source-path recording and bind it to the installation actually accepted by the role. |
+| Recorder contract | `roles/provenance/files/record-iocrunner-source.bash` accepts six-field `app_epics` records; its optional `requested` argument currently belongs only to `app_ioc_runner`. An absent manifest is a successful no-op. | An EPICS selector field needs a deliberate contract change. A zero exit with no manifest cannot establish a recorded selector. |
+| Install roots | Both acquisition paths default to `/opt/epics`. | Use independent fresh environments for the live matrix; one path must not satisfy the other path's installed-tree guard. |
+| External validator | At `cloud-provision` commit `0a2e070e3695be7899fa851dd8cacd3157ea91dc`, `bin/validate_iocrunner_bake.bash` allows a trailing `requested` field only on `app_ioc_runner`, fixes `app_epics` to the distribution repository and defaults its checkout to `/opt/epics`. | Adding a field or recording the source repository under `app_epics` requires a coordinated consumer change. Merely updating the existing version header cannot resolve source-record compatibility. |
+| External default reader | At the same commit, `bin/bake_iocrunner_image.bash` reads literal `epics_env_version` and `epics_base_version` values in Step 3, after Step 1 creates the VM and before Step 4 applies the species. | Moving the default declaration requires a coordinated reader update. The existing missing-selector check is not a pre-VM refusal; the proposed earlier validation phase has not run. |
+
+The external-reader audit above was observed at 2026-12-04T17:36:32Z; both
+examined files matched the stated local commit. Exact file hashes and the
+public input queries are retained in
+`work/m3-release-selector-plan-20261204/input-discovery.json`.
+Recheck the two named consumer functions and the default-reader block at that
+commit, or repeat the same source inspection when its baseline changes. These
+are source-contract findings, not executed validator or bake results.
+
+###### Selected Release Input Policy
+
+D11 selects the following input policy. Rejecting every legacy input is no
+longer an alternative in the current plan.
+
+| Input Condition | Required Selection |
+| --- | --- |
+| Neither input explicitly supplied | Use canonical `epics_env_version` with default `1.5.0`. |
+| Canonical input supplied alone | Use its effective inventory or extra-vars value in both roles. |
+| Legacy `epics_env_tag` supplied alone | Use that value as the compatibility fallback in both roles. |
+| Both inputs supplied with equal values | Accept the shared value. |
+| Both inputs supplied with different values | Refuse before package installation or build; do not silently choose one. |
+
+The effective selector must reach the checkout, distribution tree/profile,
+source worker and provenance. Resolve through normal Ansible precedence, not a
+cached host fact; distinguishing an explicit canonical input from its default
+must be verified through actual role loading.
+
+###### Shared Resolver And Preparation Boundary
+
+The accepted shared-default mechanism is an internal `epics_release` role
+with one default declaration and a read-only input guard. Preparation provides
+the actual role and controller query while retaining both parent defaults.
+After verified G4 handoff, both parents load it, including without repository
+inventory variables. It adds no public operator or Make target. The files are
+`roles/epics_release/defaults/main.yml` and
+`roles/epics_release/tasks/main.yml`, with dependencies to be declared at activation in
+`roles/epics/meta/main.yml` and `roles/epics_build/meta/main.yml`.
+At activation, parent role defaults stop defining independent selectors. Normal inventory and
+extra-vars precedence remain effective; the resolver must not overwrite an
+explicit caller value. The file layout follows the unchanged approved r2;
+the public input policy is selected under D11.
+
+###### Joint Contract Proposal M3-joint-r2
+
+D12 selected coordinated changes; D13 subsequently approved this exact r2.
+The following marked contract preserves its original proposal metadata and Q1-Q6 answers to the cloud owner's published
+`work/m3-joint-plan-r1.md`. This detail owns the contract; the peer owns its
+consumer plan and files. Agreement on a digest settles planning only.
+
+<!-- M3-joint-r2:start -->
+Revision: M3-joint-r2
+Plan acceptance: pending owner review.
+Implementation authority: none.
+
+**Q1 - Common default and compatibility.** The final default source is
+`roles/epics_release/defaults/main.yml`. It declares the literal scalar
+`_epics_env_default_version: "1.5.0"` and the canonical role default
+`epics_env_version: "{{ epics_env_tag | default(_epics_env_default_version) }}"`.
+Inventory/extra-vars can override the canonical role default normally; the
+shared guard rejects differing canonical/legacy values, empty values and
+whitespace. This is a proposed resolution mechanism whose behavior must be
+proved through real Ansible loading, not an observed result. Remove the
+parent roles' independent selector declarations only in the final activation
+stage. Temporary old declarations remain during preparation for compatibility.
+
+A prepared/new layout requires the valid common-default file and selector
+query together. A present malformed definition or missing query is an error,
+never a fallback. A known legacy layout with neither new file nor query may
+retain its existing literal default for a default-only bake. If that legacy
+layout supplies an EPICS override, refuse with a preparation requirement
+instead of guessing precedence or silently using the default. This compatibility
+policy remains a proposal for owner acceptance.
+
+**Q2 - Effective selector and actual bake input.** Add an ansible-owned
+controller query at `playbooks/queries/epics_release.yml`. It loads the actual
+shared resolver role with the caller's exact inventory sources in the same
+order, selected host and supported caller variables. It accepts
+`epics_release_acquisition=distribution|source` and a private controller
+`epics_release_output_path`; select exactly one host. It makes no guest
+connection or guest changes. Its only write is its requested mode-0600
+controller result, containing one UTF-8 JSON object with exactly:
+`schema=1`, `epics_env_version`, `acquisition`, `repository` and
+`checkout_path`. All except schema are nonempty strings. Do not emit a result
+after failed validation; absence, stale output, malformed JSON or unknown keys
+is an error to the consumer.
+
+Use actual Ansible precedence for the selector and effective repository/path
+variables. Read unoverridden repository/path defaults as data from their
+existing parent-role defaults, selecting only the needed keys; do not import a
+legacy selector default into the resolver. Distribution uses `repo_epics` and
+`path_epics_local`; source uses `repo_epics_source` and
+`path_epics_source_src` plus the worker's literal `/EPICS-env` suffix.
+The current IOC-runner bake's acquisition is distribution. This introduces no
+EPICS CLI option and preserves `-r` as the IOC-runner selector.
+
+Before creating a VM, validate available configuration and layout inputs where
+possible; this is not a guarantee that all host-dependent expressions can be
+resolved then. After writing the real runtime inventory and before package or
+build work, query with the exact inventory/host context. Freeze the result and
+the invocation inputs. The bake stamps the returned effective release and
+passes that same selected value as both canonical and compatibility inputs to
+the real species invocation, after original-input conflict validation. This
+keeps the temporary old producer and final producer aligned. Preserve the
+existing Base selector policy and reject changed selector inputs rather than
+recording one value and installing another.
+
+**Q3 - Retained checkout and invocation compatibility.** Preserve zero-argument
+and four-positional-argument validator use. With zero arguments, choose only
+the fixed allowlisted repository-to-checkout mapping: distribution to
+`/opt/epics`, source to `/opt/epics-env-src/EPICS-env`. With four arguments,
+the supplied EPICS checkout takes precedence and must match the record's actual
+origin, commit, dirty state and tag. The bake passes the query's effective
+checkout through the real four-argument call when its selected path differs
+from the default, preserving the existing runner paths. No checkout path or
+command is taken from free-form manifest text.
+
+For `app_epics`, keep schema 1 and its six required fields. Permit exactly one
+optional final `requested=<selector>`, nonempty and without whitespace.
+Accept only the existing distribution repository and
+`https://github.com/jeonghanlee/EPICS-env`. Requested intent is independent
+of the actual tag and dirty state. Preserve IOC-runner handling and reject
+unrelated applications' extra fields, duplicates and unknown fields. Continue
+all real retained-checkout identity comparisons.
+
+**Q4 - Recording lifecycle and source reuse.** Do not fabricate a complete bake
+manifest during standalone application. Preserve the existing no-manifest
+installation behavior, but expose it explicitly as provenance unavailable;
+neither role may report that provenance was recorded from recorder exit 0
+alone. Standalone success without a manifest is installation success only.
+Positive provenance acceptance requires a valid manifest produced by the real
+bake or the shipped fixture generator at the declared outer filesystem
+boundary. No fake bake identities or independent provenance format is added.
+Existing historical bake headers remain unchanged during standalone updates.
+
+When the manifest exists, use the actual recorder: distribution after checkout,
+source only after native build/install/check completion or verified reuse.
+The source role's root-owned operational completion record is proposed at
+`/var/lib/epics-env/build-state`, mode 0644 below a root-owned 0755 directory.
+Its strict literal data fields are `build_state_schema=1`, `requested`,
+`source_commit`, `install_root`, `build_flavor` and `activation_path`;
+reject missing, duplicate, unknown or malformed fields and never source/eval
+the file. Write atomically after native `make check.env` succeeds, before the
+success sentinel. This is build/reuse control state, not another provenance
+report. Match it to the real retained checkout and installed activation path.
+Unknown or mismatched state refuses before replacement build work; add no
+automatic rebuild, force option or silent migration. With no bake manifest,
+verified reuse still exposes provenance unavailable. Owner acceptance of these
+lifecycle policies remains outstanding.
+
+**Q5 - Proposed bounded verification.** No test is authorized or executed by
+this contract. Producer: 14 species syntax checks; 20 actual Ansible selection
+cases; the existing recorder suite plus six EPICS scenarios; two controller
+mutation cases; four fresh Rocky 8.10 installation cells with identical-input
+reapplies; and three existing-state cases on the default source cell
+(different selector, missing trusted state, absent bake manifest with explicit
+unavailable reporting). Keep one real old-baseline guard exposure and one
+correct-role restoration. This is 13 direct live role applications.
+
+Cloud consumer: its existing real suite once, the peer's twelve proposed
+validator invocations plus two for zero-argument source mapping and an explicit
+custom source checkout; its seven selector/layout cases plus two for a present
+new layout missing its query and a legacy override without preparation; syntax
+checks for changed Bash. Thus 14 added validator invocations and nine
+selector/layout cases, without an automatic rerun or separate mutation campaign.
+Run the actual query and Ansible loading; an internal stand-in cannot establish
+selector or bake acceptance.
+
+Add one final shared native Rocky 8.10 bake using the proposed nondefault
+`1.3.0` input after both compatible sides have landed. The cloud owner runs the
+shipped bake driver, real species, validator and sidecar path; this session
+independently reads the resulting selector/checkout/manifest evidence. Use one
+additional fresh VM, for five planned guests in total, and no automatic bake
+rerun. This bake adds one EPICS application: 14 live acquisition applications
+overall, including the 13 direct role runs. Preserve all resources and native
+evidence; stop after failed or incomplete required evidence for diagnosis.
+Neither mocked VM transport nor separate unit passes establish this native
+bake result. Both owners must accept this revised budget before execution.
+
+**Q6 - Failure phases and current-source correction.** Currently Step 1 boots
+the VM, Step 2 creates runtime inventory, Step 3 reads literal defaults and
+stamps the manifest, and Step 4 applies the species. Missing-selector refusal
+therefore follows VM creation. The future plan requires available-input
+validation before resource creation where possible and exact host-dependent
+resolution before packages/builds, followed by stamping from the frozen result.
+Do not describe existing behavior or the proposed phase split as a proved
+pre-VM guarantee.
+
+**Ownership and ordered handoff.**
+1. Settle this exact contract and each owner's plan, review and authority. Land the accepted contract under separate Git authority.
+2. The ansible owner lands the actual shared resolver/query preparation with the old producer record shape and legacy default-reader path still working. Report its immutable commit and real bounded query evidence. This first executable interface prevents a circular dependency on an unimplemented query.
+3. The cloud owner consumes that landed preparation, verifies backward-compatible manifest reading and actual query/caller integration, then lands and reports its consumer commit. This closes G4; no expanded producer record is emitted before that handoff.
+4. The ansible owner verifies the handoff, activates shared selection in both parent roles, removes temporary defaults, implements post-success recording and trusted reuse, and runs its accepted checks.
+5. After the producer landing, the cloud owner runs the one accepted native joint bake. Each side reports only its own observed results and landing; this session records the shared T6 conclusion from independently checked evidence.
+
+The ansible session is the canonical contract's single writer. The cloud session
+owns its consumer files and plan. No session edits the other's artifacts or
+derives implementation authority from the peer's message.
+<!-- M3-joint-r2:end -->
+
+Planning agreement was confirmed at 2026-12-04T18:26:41Z. Both owning sessions
+accept the exact marked r2 contract as a joint proposal for owner review, with
+SHA-256 `75616f29c2b7f913bff0e05a4d0dcc3728fc56bdc8e37c20c946543df0b88958`.
+Recheck by hashing only the bytes after the start marker's newline and before
+the end marker. The cloud owner answered all Q1-Q6 without a remaining technical
+contract question in `cloud-provision/work/m3-joint-plan-r2.md`, SHA-256
+`cf056acd09cbb3c68ff15f32b36c7ce0390bd24c8de706345fb610a6b90cea11`.
+Its r1 response remains unchanged; r2 supersedes that response's open questions.
+The response bytes, file identities and actual delivery result are retained in
+`work/m3-release-selector-plan-20261204/joint-planning-r2.json`.
+
+The planning agreement did not itself grant execution authority. D13 records
+subsequent owner approval/progress direction for the same r2 bytes, Q4 policy
+and revised budget. The marked proposal retains original metadata for exact
+version traceability; the current fields above record authority.
+
+Formal session: `work/review_sessions/20261204_190312_m3-joint-r2/`, selected by
+the owner as L / Mode B / hybrid. Its README names the Facilitator, two
+independent Reviewers and separate Implementer. Final conv20261204_200435
+combines the author and two independent whole-target passes; all reported zero
+findings and no contract correction was required. Independent closure
+acceptance remains a later requirement.
+
+The prepared ten-file interface received its direct second-person reader pass
+in `reviews/rev20261204_203047_codex_gpt6_m3_root_preparation.md`, finalized
+2026-12-04 20:30:47 UTC under charter cmt20261204_202757. It records PASS with
+zero in-scope findings and requires no correction. This completes preparation
+reader review only; it does not provide Git authority, immutable landing, G4
+completion or full M3 acceptance.
+
+The final mapping is `plan/plan20261204_201025_codex_gpt6_m3_implementer.md`.
+`plan/auth20261204_201314_codex_gpt6_m3_root.md` in that same session records
+the existing owner's preparation direction. Its README indexes both files.
+Hybrid boundaries remain accepted contract, executable query preparation,
+compatible cloud consumer, activated producer and final joint verification.
+Cadence grants no Git authority; the cloud peer remains its repository's owner.
+
+Preparation provides the actual shared role/query, bounded query driver and
+contract ADR/index. Exactly one real default-distribution query completed at
+2026-12-04T20:20:13.618960+00:00 with native status 0; scope and evidence are
+recorded below. Parent defaults/dependency loading and recorder bytes remain
+unchanged. Immutable preparation landing is pending separate Git authority;
+no consumer handoff or parent/producer activation is claimed.
+
+Source reuse follows approved Q4 of the unchanged r2 contract. It replaces the earlier
+unselected `/var/tmp/epics-env-build.config` candidate with the specified
+root-owned operational build state. No migration or file creation has run.
+The existing application record remains the provenance record; operational
+completion state only controls whether native build work may be skipped.
+
+###### Ordered Implementation Work After Acceptance
+
+1. Preserve D11-D13 and the final unchanged contract review. Execute only IDs released by the final named authorization; retain the compatibility sequence above. The current release covers preparation and its evidence only.
+2. Use the observed default pins and proposed `1.3.0` alternate below to finalize the accepted live input table. Recheck tag resolution and full native tree membership before execution; a metadata query establishes availability, not a successful installation. Preserve actual immutable identities under private `work/`; reusing the default under another spelling cannot prove an override.
+3. Prepare the actual shared default, read-only guard and controller query while retaining parent defaults and producer behavior. Update both consumers only after verified compatible consumer landing closes G4. Preserve distribution minimal/full clone behavior, its versioned activation path, source tag-first/exact-ref fallback, OS package branches and detached build lifecycle.
+4. Bind source reuse to verified installed identity. Add the accepted install record after successful native completion; reject mismatches and unknown installed state without claiming a successful selection or starting a replacement build. A changed-input diagnostic is separate from a successful unchanged-input reapply.
+5. Update the existing provenance producer only after the compatible consumer handoff. Record distribution provenance after checkout and source provenance only after native completion or verified reuse. Require a readable matching source checkout; do not invent a commit from the requested selector. Reuse the existing provenance installer in the standalone operator path and document its prerequisites in `playbooks/operators/epics.yml` and `playbooks/operators/epics_build.yml` as needed.
+6. Keep the existing real recorder suite as regression coverage, extend its EPICS cases for the accepted contract, and add a tracked Bash selector suite at `tests/check-epics-release-selector.bash`. Reuse the shipped manifest fixture generator where the bake manifest is an actual input; do not recreate its fixture text or substitute a middle step. Keep scratch below repository `work/tmp/`. The cloud-provision owner defines and runs its own consumer coverage. Build tests only after their exact case budget is accepted.
+7. Run T1-T6 through the actual paths below after their respective handoffs and authority. Preserve native failures and missing evidence. Selection-only runs are unit coverage; full Make/operator runs establish role installation acceptance and T6 alone establishes the declared native joint bake. Use the existing `tests/archiver-install/capture-command.py` for native command receipts without modifying it.
+8. Update `README.md` and `docs/ARCHITECTURE.md` with the one input, shared default location, selected legacy policy, exact source fallback, provenance field semantics and installed-state refusal/reuse behavior. Keep examples aligned with actual operator Make targets and private extra-vars files. Update this detail with observed results, review evidence and separately authorized repository landing.
+
+###### Proposed Test Budget And Live Inputs
+
+The revised r2 budget is approved under D13: 14 current species syntax checks, 20
+selection-only Ansible runs, the existing recorder suite plus six EPICS
+scenarios, and two controller mutation cases. The four independent role cells
+have one identical-input reapply each. Three source-state cases cover different
+selection, missing trusted state and an absent bake manifest. One actual
+old-baseline source-guard exposure and one correct-role restoration bring the
+direct role count to 13. A fifth guest runs one native joint nondefault bake,
+adding one EPICS application for 14 live acquisition applications in total.
+
+The proposed cloud budget is its existing suite once, 14 added validator
+invocations and nine selector/layout cases, as enumerated in Q5 and the peer's
+published r1 response. The native bake is shared T6, not a second cloud bake.
+No automatic rerun, second OS matrix or additional mutation campaign is
+included. Both owners' progress instructions cover this same r2 budget; review
+and execution handoffs remain prerequisites rather than new budget requests.
+
+The proposed role matrix is one fresh Rocky Linux 8.10 VM for each cell:
+distribution/default, distribution/nondefault, source/default and
+source/nondefault, plus the fifth native joint-bake guest. The real bake driver
+creates that fifth guest; do not pre-create a second guest for the same case.
+Use its existing `-k` keep option and retain both the build disk and published
+image copy in the later capacity calculation. Do not boot an additional
+consumer under this budget. Propose 2 vCPU,
+8 GiB RAM and 64 GiB disk per VM, subject to
+the provider's native capacity check and final plan acceptance. Run cells
+sequentially if required. Do not reuse M1/M2 evidence VMs. Guests have no fixed
+expiry: keep them until testing and evidence handoff finish, then send finished
+notices and verify normal shutdown with every resource retained.
+
+The following real inputs were observed through read-only `gh api` queries by
+2026-12-04T17:36:32Z. The alternate is a proposed input, not an accepted runtime
+cell. Annotated tag objects were resolved to their commit objects.
+
+| Input | EPICS-env Commit | Distribution Commit | Distribution Activation Path |
+| --- | --- | --- | --- |
+| Default `1.5.0` | `0752183b2723016441a1f8f0f2cff5e749e83ac2` | `fc2e04ef1681bb282b65700e73e2e6446a2eef93` | `1.5.0/rocky-8.10/7.0.10/setEpicsEnv.bash` |
+| Proposed override `1.3.0` | `96736196236fd1009f6e674cdea5e0464e886216` | `d18e1cd0da2b62580d7d48d6e496bcb7e5757c38` | `1.3.0/rocky-8.10/7.0.10/setEpicsEnv.bash` |
+
+Both activation files and Base `7.0.10` directories exist in the queried trees;
+the alternate source `configure/RELEASE` also selects Base `7.0.10`. These
+observations do not establish successful builds, activation or runtime behavior.
+The revised exact test budget in Q5 is approved under D13. D12 retains the existing
+provenance system rather than selecting a separate current-installation format.
+The role matrix, consumer checks and native joint bake remain distinct claims.
+
+Default and override cells use distinct commits and real native contents.
+Runtime inputs include the assigned UUID, one-host inventory,
+existing checkout owner, selected ref, OS/Base path, installation/build paths,
+build flavor and effective Ansible variables. Vendor repositories keep their
+existing acquisition policy; record their actual used commits without claiming
+reproducible vendor pinning.
+
+For checks that consume the bake manifest, establish and retain a valid schema-1
+input before the role runs. Prefer an actual provider-produced baseline. If that
+is unavailable, use the shipped recorder suite's native fixture generator as
+the declared filesystem-boundary input and label that use explicitly; do not
+claim native bake acceptance. The original recorder's missing-manifest no-op
+remains regression coverage and never counts as a provenance update. Do not
+claim provenance was updated on a host where the manifest is absent.
+
+The selection-only cases, for each parent operator, are: default; canonical
+inventory override; canonical extra-vars overriding inventory; legacy-only;
+equal canonical/legacy inputs; conflicting inputs; empty canonical input; and
+whitespace canonical input. That is 16 runs. Repeat default and canonical
+override for both operators with a complete custom inventory that omits the
+repository's shared group variables: four more runs. D11 requires the legacy-only
+and equal-input cases to succeed and conflicting inputs to fail. Empty,
+whitespace and conflicts must not reach package installation or build. Unit
+probe selectors need not be downloadable releases and establish no checkout or
+installation result.
+
+###### Evidence And Stop Rules
+
+Store controller records under `work/m3-release-selector-<run-id>/`, with private
+per-cell inventory/configuration and source identities. Keep source manifests
+separate from immutable observation manifests. Bind worker completion to native
+unit state, sentinel, actual checkout and installed tree; a launcher exit or an
+old install directory alone is insufficient. Record both requested selector and
+actual commit independently of the output being judged.
+
+Freeze evidence membership and hashes before saved-data evaluation or replay;
+use verified copies for any replay and keep original unsuccessful outcomes.
+Record UTC for correlation and monotonic elapsed time for command duration;
+there is no soak-duration or performance requirement. Real Git ref targets and
+the accepted input table supply expected values, with exact string/commit
+comparisons rather than timing tolerances. The mutation and old-baseline cases
+must expose the intended wrong behavior through the real path; no internal
+function mock or fabricated build can establish acceptance.
+
+There is no retention-volume, service-outage, broker, long-observation or storage
+fault claim in this work. The existing recorder's interruption and atomic-write
+coverage remains part of its unchanged suite. Limit new fault exposure to the
+declared input/mutation cases and the controlled missing-build-state and
+absent-bake-manifest cases; restore original records and the correct role before
+finishing. Required missing
+evidence is Incomplete; an observed contradiction is Failed even if another
+claim is Incomplete. Diagnose tool-only faults from frozen evidence before
+considering a new installation run. A material contract, fixture or test-budget
+change returns for owner direction.
 
 ##### Test Plan
 
 | Label | Layer | Method | Environment | Expected Result |
 | --- | --- | --- | --- | --- |
-| T1 | Static | Syntax-check every species playbook. | Control host | All selected playbooks pass. |
-| T2 | Integration | Apply both roles with defaults and an override and read actual provenance. | Dedicated suitable environment | Effective release and recorded release agree. |
+| T1 | Static | Syntax-check every shipped species playbook, currently 14, and check modified Bash scripts with Bash syntax checks and ShellCheck. | Controller | Every selected file is checked; scope contains no independent selector readers or stale documentation references. |
+| T2 | Selection unit | Execute the 20 declared cases through actual Ansible parent-role loading and the shipped shared guard, using only its read-only selection tag. | Controller and isolated local inventory | Default, inventory and extra-vars resolution match the accepted input table; standalone loading works and invalid inputs stop before provisioning. This is not installation acceptance. |
+| T3 | Provenance unit | Keep the existing real recorder suite and its atomic/interruption coverage. The six proposed EPICS scenarios are clean selected checkout, dirty selected checkout, repeated selection update, empty selector, whitespace selector and an unknown extra field; finalize their exact expectations against the joint contract. Prove selector/provenance assertions with the two declared controller mutations. | Isolated filesystem boundary and real Git fixtures | Exact accepted fields and actual commits agree; the compatible consumer handoff remains a separate G4 requirement. |
+| T4 | Real installation | Run the shipped operator Make target for each of the four frozen input cells, then reapply the same cell input once. Prepare normal common/provenance/Python prerequisites through their shipped operators. Read actual checkout, installed tree/profile, worker result and manifest. | Four provider-assigned fresh Rocky Linux 8.10 VMs | Default and nondefault releases match independently frozen commits and paths; provenance matches the installed selection. Same-input reapply does not rebuild or select a different installation. |
+| T5 | Existing state | On the completed default source cell, request a different selector at the same root, then separately move trusted build state aside; preserve both native refusals and restore the record. Separately move the bake manifest aside and reapply the unchanged verified install once, requiring explicit provenance-unavailable reporting and no fabricated manifest; restore the original. Expose the old wildcard guard once using equal canonical/legacy alternate inputs so the old variable name cannot explain the result, then restore the correct role. | The same dedicated source VM | Mismatch/unknown state refuses without a replacement build. Absent bake provenance does not become claimed recording success; installation identity remains unchanged. Originals and final correct state remain available. |
+| T6 | Native joint bake | The cloud owner runs the shipped bake driver with its existing `-k` option and proposed `1.3.0` inventory selection on one additional fresh guest after both sides land. Use the actual query, species, validator and sidecar path. Preserve native exits and compare the frozen selection, actual checkout, final image manifest and sidecar; this session independently checks the returned evidence. | Fifth dedicated Rocky Linux 8.10 VM, created by the real driver | The actual species installs the selected pinned release, header and application requested value agree, real validation succeeds and sidecar bytes match the final image manifest. Preserve the guest and both disk copies. No mocked internal span, extra consumer boot or automatic rerun counts as this result. |
 
 ##### Verification Results
 
 | Label | Observed At | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | Not run | Control host | Pending | Unification is deferred. |
-| T2 | Not run | Dedicated environment | Pending | Unification is deferred. |
+| T1 | 2026-12-04T20:20:08.217369+00:00 | Controller, preparation Bash only | Pending | Bash syntax and plain ShellCheck returned 0 with retained native receipts. All 14 species syntax checks remain unrun until activation; this is partial T1 scope. |
+| T2 | Not run | Controller | Pending | Contract review is complete. The preparation driver runs only the actual query; all 20 actual-parent cases remain unimplemented/unrun for the G4-gated stage. |
+| T3 | Not run | Isolated fixture environment | Pending | Existing recorder bytes/suite remain unchanged. Its suite, six EPICS scenarios and two mutations are not run during preparation. |
+| T4 | Not run | Dedicated VMs, not requested | Pending | Approved inputs have observed public identities; compatibility handoffs remain outstanding. No installation ran. |
+| T5 | Not run | Dedicated source VM, not requested | Pending | Q4 is approved; trusted-reuse activation and all live existing-state cases remain unrun. |
+| T6 | Not run | Native joint-bake VM, not requested | Pending | The five-guest budget and bake are approved; compatible consumer/producer landings and native execution remain prerequisites. |
+
+Preparation Q2 evidence is separate from T2 parent selection and T4-T6
+installation acceptance. Exactly one shipped query ran through Ansible core
+2.19.11 with the actual shared role and ordered repository/one-host inventories.
+Native status was 0 with `ok=5 changed=1 unreachable=0 failed=0`. The original
+JSON is 176 bytes, mode 0600, with exactly schema 1 and four nonempty strings:
+`1.5.0`, `distribution`, the existing distribution repository and `/opt/epics`.
+Native verbose output records localhost module execution and owned `work/tmp/`
+staging. No guest, override, source-query, parent or cloud coverage is claimed.
+
+The receipt, exact inputs/argv, source hashes, result bytes/stat and evaluation
+are under `work/m3-release-selector-r2/query-preparation.Y1rcMt/`. Driver and
+Bash/ShellCheck receipts are under
+`work/m3-release-selector-r2/preparation-record/`. The three preparation
+assertions passed; no query or functional check was automatically rerun.
 
 ##### Closure Evidence
 
-Deferred under D2.
+Not complete. D11-D13 retain the canonical input, coordinated scope and exact
+approved r2/Q4/budget. Contract review and the final named mapping are recorded;
+authorized preparation has actual bounded query and changed-Bash evidence.
+Preparation reader review completed at rev20261204_203047 with PASS and zero
+in-scope findings. Separate Git authority and actual immutable preparation
+landing remain pending; P006's external handoff is incomplete. G4 remains Open
+and M3 Blocked. Parent/producer
+activation, full T1-T6 acceptance, both landings and final independent closure
+acceptance remain required. No VM or native installation ran during preparation.
 
 #### M4 - Resolve final-record coverage after normal shutdown
 
@@ -1351,6 +1782,43 @@ Complete under D8 on 2026-12-03: the actual native package is available with
 verified archive/WAR identities, source provenance and a matching native
 installation contract. This closes the input gate only; M1 / T3 separately
 records the actual consumer installation and reapply results on clean guests.
+
+#### G4 - Provide compatible EPICS provenance consumers
+
+Origin: 6bf1b9d / G4
+GitHub Issue: none
+Status: Open
+
+##### Summary
+
+The observed cloud-provision parser rejects an expanded `app_epics` record and
+the source repository identity. Its bake also reads the current role-default
+file directly. D12 requires these consumers to change together with the M3
+producer rather than introduce a separate provenance system.
+
+Responsible party: the cloud-provision owning session, acting under its own
+owner's authorization.
+Affected work: M3 expanded provenance and shared-selector implementation.
+
+##### Completion Criteria
+
+- The peers agree on the same immutable contract revision and each records the corresponding authorized plan in its own canonical record.
+- The cloud-provision owner supplies actual legacy/new record, repository/checkout identity and effective-selector compatibility results against the accepted contract.
+- The compatible consumer change has a landed commit identified by its owner and independently readable by this session before the expanded producer is enabled.
+
+##### Verification Results
+
+Open. The source audit at cloud-provision
+`0a2e070e3695be7899fa851dd8cacd3157ea91dc` establishes the incompatible current
+contract; it is not an executed failure. The r1 response's Q1-Q6 are answered by
+M3-joint-r2, and both peers verified the same contract digest as a proposal for
+owner review. No consumer implementation result or landed compatible commit
+has been supplied for this gate; planning agreement does not complete it.
+
+##### Closure Evidence
+
+Not complete. A message delivery, peer planning agreement, plan or successful
+producer-only check does not complete this external consumer handoff.
 
 ## Backlog
 
