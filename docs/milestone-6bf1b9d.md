@@ -17,9 +17,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/ansible-provision, GitHub milestone Backlog
 
-Next session entry point: Prepare M2's repository landing under separate git authority. Its revised VM plan and verification record passed the second-person review on 2026-12-03 with no findings. M2's new VM installation, functional checks and retained normal shutdown are verified; do not repeat them without a new reason. M1 and its completion record have verified origin/master landing. M3 remains Deferred under D2. No milestone is Ready.
+Next session entry point: Review and commit the M2 completion record under separate git authority. Its revised VM plan, verification results and review record have verified origin/master landing at 98af87b. All currently authorized installation and runtime verification work is complete; do not repeat it without a new reason. M3 remains Deferred under D2 and needs a new dated decision and accepted, authorized plan before implementation. No milestone is Ready.
 
-Remaining work: 2 of 7 milestones. Status tally: 5 Complete, 1 In progress and 1 Deferred. All three external gates are Complete; G2 is retired under D9. Backlog contains no unassigned work. M1 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified.
+Remaining work: 1 of 7 milestones. Status tally: 6 Complete and 1 Deferred. All three external gates are Complete; G2 is retired under D9. Backlog contains no unassigned work. M1, M2 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified. This M2 completion update still requires its document review and separate repository landing.
 
 Accepted ETL scheduler, journal recording and buffer functionality remains
 supported by its recorded evidence. The completed tooling work retains its
@@ -33,7 +33,7 @@ their recorded unknown or Incomplete outcomes.
 | Group | ID | Work unit | Type | Status | Ready | Deps | Done when / Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | Complete | No | G1, G3, D1, D8 | T1-T3, the corrected second-person pass and origin/master landing at 44c1272 are verified for both acquisition paths; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
-| Provisioning | M2 | Complete SQLite installation on a dedicated VM | Milestone | In progress | No | D1, D9 | T2-T3, retained normal shutdown and the second-person pass are verified; the revised plan/result record awaits repository landing; [detail](#m2---complete-sqlite-installation-on-a-dedicated-vm) |
+| Provisioning | M2 | Complete SQLite installation on a dedicated VM | Milestone | Complete | No | D1, D9 | T1-T3, retained normal shutdown, the second-person pass and origin/master landing at 98af87b are verified; [detail](#m2---complete-sqlite-installation-on-a-dedicated-vm) |
 | EPICS | M3 | Unify the EPICS-env release selector | Milestone | Deferred | No | D2 | Both roles and provenance use the effective selected release, including overrides; [detail](#m3---unify-the-epics-env-release-selector) |
 | Tools | M4 | Resolve final-record coverage after normal shutdown | Milestone | Complete | No | D1, D4, D6 | The declared final-record and identity checks have retained evidence and the shared issue closure is verified; [detail](#m4---resolve-final-record-coverage-after-normal-shutdown) |
 | Tools | M5 | Verify collection during source-store deletion | Milestone | Complete | No | D4, D7 | Actual deletion overlaps collection, native sizes and status are preserved, and retained-output evaluation agrees; [detail](#m5---verify-collection-during-source-store-deletion) |
@@ -248,7 +248,7 @@ retains the earlier operator increments, source refs and their measured scope.
 Origin: 6bf1b9d / M2
 Identity History: none
 GitHub Issue: none
-Status: In progress
+Status: Complete
 
 ##### Summary
 
@@ -258,8 +258,8 @@ existing-server target; the prior assembly and disposable-environment results
 remain prerequisite evidence, separately from this new installation. The new
 installation, functional checks and retained normal VM shutdown passed on
 2026-12-03. The revised plan and result record passed the second-person review
-with no findings and require repository landing before the milestone becomes
-Complete.
+with no findings and landed on origin/master in commit `98af87b`. The milestone
+is Complete.
 
 ##### Scope
 
@@ -347,10 +347,23 @@ D9 removes physical-server installation from this scope; no physical-server
 result is claimed. No application code or test tool changed for this run.
 
 The 2026-12-03 standalone second-person pass on the revised VM plan and
-verification record returned no findings. Status remains In progress until
-the revised record has repository landing evidence. Commit and push require
-separate git authority; neither functional success nor the VM provider's
-response supplies that authority.
+verification record returned no findings. The revised plan, actual verification
+results and review record landed in commit
+`98af87b0cec8e28e3dbf38f56fa67db5e0449ea3` on `origin/master`.
+After a successful post-push fetch, the native comparison at
+2026-12-03T21:57:59.477376Z returned status 0: HEAD and the fetched upstream
+both named that commit, ahead/behind was 0/0, the committed document matched
+the upstream and working tree, and the working tree was clean. The recheck
+procedure, exact command and observed output are retained in
+`work/m2-sqlite-20261203/controller/git-landing/receipt.json` and its companion
+streams.
+
+Complete on 2026-12-03: T1-T3, review, the replacement environment under D9,
+retained normal VM shutdown and repository landing have evidence. M2 has no
+linked issue or outstanding external action. The remaining M3 work stays
+Deferred under D2. This completion update is separate from the already landed
+plan and verification record and awaits its own document review and repository
+landing under separate git authority.
 
 #### M3 - Unify the EPICS-env release selector
 
