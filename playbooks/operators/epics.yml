@@ -7,5 +7,7 @@
   gather_facts: false
   become: yes
   roles:
+    - role: provenance
+      tags: [provenance, epics]
     - role: epics
       tags: [epics]

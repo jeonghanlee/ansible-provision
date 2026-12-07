@@ -15,19 +15,156 @@
 # The build runs as a detached systemd transient unit (systemd-run), not inline
 # over the SSH session: a dropped connection cannot leave a half-built tree that
 # a retry mistakes for progress, and a retry attaches to the running unit instead
-# of racing a surviving shell. The launch step is idempotent (skip installed,
-# leave a running unit alone, else clean-start); ansible then polls the unit to
-# completion via a success sentinel.
+# of racing a surviving shell. Reuse requires matching trusted completion
+# state; a running worker must match the same request and script. Native
+# completion requires both verified state and the post-check success sentinel.
+
+- name: Install the read-only EPICS-env completion-state verifier
+  ansible.builtin.raw: |
+    set -e
+    parent=/usr/local/sbin
+    test -d "${parent}"
+    test ! -L "${parent}"
+    test "$(stat -Lc '%u' "${parent}")" = 0
+    mode="$(stat -Lc '%a' "${parent}")"
+    other_digit="${mode#${mode%?}}"
+    owner_group_digits="${mode%?}"
+    group_digit="${owner_group_digits#${owner_group_digits%?}}"
+    case "${group_digit}${other_digit}" in *[2367]*) exit 2 ;; esac
+    tmp="$(mktemp "${parent}/.epics-env-build-state.XXXXXX")"
+    trap 'rm -f "${tmp}"' EXIT
+    cat > "${tmp}" <<'EPICS_STATE_SCRIPT'
+    #!/bin/bash -p
+    set -euo pipefail
+    export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+    unset BASH_ENV ENV CDPATH GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+    unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG_COUNT
+    unset GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
+
+    readonly state_dir=/var/lib/epics-env
+    readonly state_file="${state_dir}/build-state"
+    readonly sentinel=/var/tmp/epics-env-build.done
+    readonly requested={{ epics_env_version | quote }}
+    readonly checkout={{ (path_epics_source_src + '/EPICS-env') | quote }}
+    readonly expected_repo={{ repo_epics_source | quote }}
+    readonly expected_root={{ path_epics_install | quote }}
+    readonly expected_flavor={{ epics_env_build_flavor | default('internal') | quote }}
+
+    function die {
+        printf 'EPICS_ENV_STATE_REFUSED: %s\n' "$*" >&2
+        exit 2
+    }
+
+    [[ ! -L "${state_dir}" ]] || die "state directory is a symbolic link"
+    if [[ -e "${state_dir}" ]]; then
+        [[ -d "${state_dir}" && "$(stat -Lc '%u:%g:%a' "${state_dir}")" == 0:0:755 ]] \
+            || die "state directory must be root:root mode 0755"
+    fi
+    if [[ ! -e "${state_file}" && ! -L "${state_file}" ]]; then
+        [[ ! -e "${checkout}" && ! -L "${checkout}" && ! -e "${sentinel}" ]] \
+            || die "retained source or success sentinel has no trusted completion state"
+        if [[ -e "${expected_root}" || -L "${expected_root}" ]]; then
+            [[ -d "${expected_root}" && ! -L "${expected_root}" ]] \
+                || die "unknown install root"
+            contents="$(find "${expected_root}" -mindepth 1 -print -quit)"
+            [[ -z "${contents}" ]] || die "installed content has no trusted completion state"
+        fi
+        printf '%s\n' "EPICS_ENV_STATE_FRESH: no existing installation"
+        exit 10
+    fi
+
+    [[ -f "${state_file}" && ! -L "${state_file}" ]] || die "state is not a regular file"
+    [[ "$(stat -Lc '%u:%g:%a' "${state_file}")" == 0:0:644 ]] \
+        || die "state must be root:root mode 0644"
+    declare -A fields=()
+    field_count=0
+    while IFS= read -r line || [[ -n "${line:-}" ]]; do
+        [[ "${line}" == *=* ]] || die "malformed state line"
+        key="${line%%=*}"
+        value="${line#*=}"
+        case "${key}" in
+            build_state_schema|requested|source_commit|install_root|build_flavor|activation_path) ;;
+            *) die "unknown state field: ${key}" ;;
+        esac
+        [[ -z "${fields[${key}]+present}" ]] || die "duplicate state field: ${key}"
+        [[ -n "${value}" && "${value}" != *[[:space:]]* ]] || die "malformed state value: ${key}"
+        fields["${key}"]="${value}"
+        field_count=$((field_count + 1))
+    done < "${state_file}"
+    [[ "${field_count}" == 6 ]] || die "missing state field"
+    [[ "${fields[build_state_schema]:-}" == 1 ]] || die "unsupported state schema"
+    [[ "${fields[requested]:-}" == "${requested}" ]] || die "requested selector differs"
+    [[ "${fields[install_root]:-}" == "${expected_root}" ]] || die "install root differs"
+    [[ "${fields[build_flavor]:-}" == "${expected_flavor}" ]] || die "build flavor differs"
+    [[ "${fields[source_commit]:-}" =~ ^[0-9a-f]{40}$ ]] || die "malformed source commit"
+    [[ -d "${checkout}/.git" ]] || die "retained source checkout is absent"
+    [[ "$(git -C "${checkout}" config --get remote.origin.url)" == "${expected_repo}" ]] \
+        || die "retained source origin differs"
+    actual_commit="$(git -C "${checkout}" rev-parse --verify HEAD)"
+    selected_commit="$(git -C "${checkout}" rev-parse --verify "refs/tags/${requested}^{commit}" 2>/dev/null \
+        || git -C "${checkout}" rev-parse --verify "${requested}^{commit}")"
+    [[ "${actual_commit}" == "${fields[source_commit]}" && "${actual_commit}" == "${selected_commit}" ]] \
+        || die "retained source commit differs"
+    native_tree="$(cd "${checkout}" && make --no-print-directory print-INSTALL_LOCATION_EPICS)"
+    [[ "${native_tree}" == "${expected_root}/"* && "${native_tree}" != *[[:space:]]* ]] \
+        || die "native installation path is outside the selected root"
+    [[ "${fields[activation_path]:-}" == "${native_tree}/setEpicsEnv.bash" ]] \
+        || die "activation path differs from the retained native configuration"
+    [[ -f "${fields[activation_path]}" ]] || die "installed activation file is absent"
+    printf 'EPICS_ENV_STATE_VERIFIED: requested=%s commit=%s activation=%s\n' \
+        "${requested}" "${actual_commit}" "${fields[activation_path]}"
+    EPICS_STATE_SCRIPT
+    chown root:root "${tmp}"
+    chmod 0755 "${tmp}"
+    state="$(systemctl is-active epics-env-build.service 2>/dev/null || true)"
+    case "${state}" in
+      active|activating|deactivating|reloading)
+        if ! cmp -s "${tmp}" "${parent}/epics-env-build-state"; then
+          printf '%s\n' "EPICS_ENV_STATE_REFUSED: running worker has a different state verifier or request" >&2
+          exit 2
+        fi
+        ;;
+      *) mv -f "${tmp}" "${parent}/epics-env-build-state" ;;
+    esac
+  changed_when: false
+
+- name: Check source completion or fresh-install state before build work
+  ansible.builtin.raw: |
+    set -e
+    state="$(systemctl is-active epics-env-build.service 2>/dev/null || true)"
+    case "${state}" in
+      active|activating|deactivating|reloading)
+        printf '%s\n' "EPICS_ENV_BUILD_RUNNING: request identity will be checked before attaching"
+        exit 0
+        ;;
+      failed)
+        printf '%s\n' "EPICS_ENV_STATE_REFUSED: inspect the failed native unit before another build" >&2
+        exit 2
+        ;;
+    esac
+    status=0
+    /usr/local/sbin/epics-env-build-state || status=$?
+    case "${status}" in 0|10) exit 0 ;; *) exit "${status}" ;; esac
+  changed_when: false
 
 - name: Install the detached EPICS-env build script
   ansible.builtin.raw: |
-    cat > /usr/local/sbin/epics-env-build.sh <<'EPICS_BUILD_SCRIPT'
-    #!/bin/bash
     set -e
+    script=/usr/local/sbin/epics-env-build.sh
+    test ! -L "${script}"
+    tmp="$(mktemp /usr/local/sbin/.epics-env-build.XXXXXX)"
+    trap 'rm -f "${tmp}"' EXIT
+    cat > "${tmp}" <<'EPICS_BUILD_SCRIPT'
+    #!/bin/bash -p
+    set -euo pipefail
+    export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    unset BASH_ENV ENV CDPATH GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+    unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG_COUNT
+    unset GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
 
     sentinel=/var/tmp/epics-env-build.done
 
-    tag="{{ epics_env_tag }}"
+    tag={{ epics_env_version | quote }}
     src="{{ path_epics_source_src }}"
     install_root="{{ path_epics_install }}"
     repo_epics="{{ repo_epics_source }}"
@@ -35,8 +172,21 @@
     repo_open62541="{{ repo_open62541_env }}"
     flavor="{{ epics_env_build_flavor | default('internal') }}"
 
+    fresh_status=0
+    /usr/local/sbin/epics-env-build-state || fresh_status=$?
+    if [[ "${fresh_status}" != 10 ]]; then
+      printf '%s\n' "EPICS_ENV_STATE_REFUSED: native build requires verified fresh state" >&2
+      exit 2
+    fi
+
     # --- Install required packages ---
-    . /etc/os-release
+    ID=""
+    while IFS='=' read -r key value; do
+      if [[ "${key}" == ID ]]; then
+        ID="${value%\"}"
+        ID="${ID#\"}"
+      fi
+    done < /etc/os-release
     case "${ID}" in
       rocky|rhel|centos)
         # The build is detached, but its dnf update still restarts services on
@@ -124,26 +274,47 @@
     # --- EPICS Environment Check ---
     make check.env
 
-    # Success sentinel: reached only when set -e let every step above pass. The
-    # poll step reads this to tell a finished build from a failed one.
+    # Completion state belongs to the native installation and is published
+    # atomically only after its own environment check succeeds.
+    activation_path="$(make --no-print-directory print-INSTALL_LOCATION_EPICS)/setEpicsEnv.bash"
+    test -f "${activation_path}"
+    state_dir=/var/lib/epics-env
+    test ! -L "${state_dir}"
+    if [[ ! -e "${state_dir}" ]]; then
+      install -d -o root -g root -m 0755 "${state_dir}"
+    fi
+    test "$(stat -Lc '%u:%g:%a' "${state_dir}")" = 0:0:755
+    state_tmp="$(mktemp "${state_dir}/.build-state.XXXXXX")"
+    trap 'rm -f "${state_tmp}"' EXIT
+    printf 'build_state_schema=1\nrequested=%s\nsource_commit=%s\ninstall_root=%s\nbuild_flavor=%s\nactivation_path=%s\n' \
+      "${tag}" "$(git rev-parse --verify HEAD)" "${install_root}" "${flavor}" "${activation_path}" > "${state_tmp}"
+    chown root:root "${state_tmp}"
+    chmod 0644 "${state_tmp}"
+    mv -f "${state_tmp}" "${state_dir}/build-state"
+    trap - EXIT
+
+    # The sentinel follows trusted state publication and native success.
     touch "${sentinel}"
     EPICS_BUILD_SCRIPT
-    chmod 0755 /usr/local/sbin/epics-env-build.sh
+    chown root:root "${tmp}"
+    chmod 0755 "${tmp}"
+    state="$(systemctl is-active epics-env-build.service 2>/dev/null || true)"
+    case "${state}" in
+      active|activating|deactivating|reloading)
+        if ! cmp -s "${tmp}" "${script}"; then
+          printf '%s\n' "EPICS_ENV_STATE_REFUSED: running worker has a different request or script" >&2
+          exit 2
+        fi
+        ;;
+      *) mv -f "${tmp}" "${script}" ;;
+    esac
   changed_when: false
 
 - name: Launch the detached EPICS-env build unit
   ansible.builtin.raw: |
     set -e
-    install_root="{{ path_epics_install }}"
     sentinel=/var/tmp/epics-env-build.done
     unit=epics-env-build.service
-
-    # Already fully installed (setEpicsEnv.bash present): nothing to build. The
-    # install path carries the EPICS-env version, not the tag, so match any.
-    if ls "${install_root}"/*/*/*/setEpicsEnv.bash >/dev/null 2>&1; then
-      echo "EPICS_ENV_BUILD_SKIPPED: already installed"
-      exit 0
-    fi
 
     # A build unit is already running (e.g. it survived a dropped SSH
     # connection): leave it in place; the poll step waits for it. Never start a
@@ -154,53 +325,75 @@
     state=$(systemctl is-active "${unit}" 2>/dev/null || true)
     case "${state}" in
       active|activating|deactivating|reloading)
-        echo "EPICS_ENV_BUILD_RUNNING: existing unit"
+        printf '%s\n' "EPICS_ENV_BUILD_RUNNING: identical worker"
         exit 0
         ;;
     esac
 
-    # Not installed and no running unit: clear any stale unit result and the
-    # previous success sentinel, then start a fresh detached build. The build
-    # script self-cleans partial source state (rm -rf EPICS-env, make distclean).
-    systemctl reset-failed "${unit}" 2>/dev/null || true
-    rm -f "${sentinel}"
+    state_status=0
+    /usr/local/sbin/epics-env-build-state || state_status=$?
+    case "${state_status}" in
+      0)
+        printf '%s\n' "EPICS_ENV_BUILD_SKIPPED: verified unchanged installation"
+        exit 0
+        ;;
+      10) ;;
+      *) exit "${state_status}" ;;
+    esac
+
+    # Only verified fresh state may start the single detached native worker.
+    test ! -e "${sentinel}"
     systemd-run --unit="${unit}" --collect --setenv=HOME=/root --setenv=DEBIAN_FRONTEND=noninteractive /usr/local/sbin/epics-env-build.sh
-    echo "EPICS_ENV_BUILD_STARTED"
+    printf '%s\n' "EPICS_ENV_BUILD_STARTED"
   register: epics_env_build_launch
   changed_when: "'EPICS_ENV_BUILD_STARTED' in epics_env_build_launch.stdout"
 
 - name: Wait for the detached EPICS-env build to finish
   ansible.builtin.raw: |
+    set -e
     unit=epics-env-build.service
     sentinel=/var/tmp/epics-env-build.done
-    install_root="{{ path_epics_install }}"
     # Still running in any non-final state ("activating" included, which a bare
     # is-active would miss): keep polling.
     state=$(systemctl is-active "${unit}" 2>/dev/null || true)
     case "${state}" in
       active|activating|deactivating|reloading)
-        echo "BUILDING"
+        printf '%s\n' "BUILDING"
         exit 1
         ;;
     esac
-    # Done on either signal: the success sentinel from a build we launched, or
-    # an install tree already present (an idempotent re-apply that skipped the
-    # build in the launch step). Only a stopped unit with neither is a failure.
-    if [ -f "${sentinel}" ] || ls "${install_root}"/*/*/*/setEpicsEnv.bash >/dev/null 2>&1; then
-      echo "DONE"
-      exit 0
+    # A finished native worker needs its sentinel and trusted state. An
+    # unchanged reapply may reuse only the independently verified state.
+    state_status=0
+    /usr/local/sbin/epics-env-build-state || state_status=$?
+    if [ "${state_status}" = 0 ] && [ "${state}" != failed ]; then
+      if {{ ('EPICS_ENV_BUILD_SKIPPED' in epics_env_build_launch.stdout) | ternary('true', 'false') }} || [ -f "${sentinel}" ]; then
+        printf '%s\n' "DONE: verified EPICS-env completion"
+        exit 0
+      fi
     fi
-    echo "FAILED: build unit exited without a success sentinel or install tree" >&2
-    journalctl -u "${unit}" --no-pager 2>/dev/null | tail -n 80 >&2
+    printf '%s\n' "FAILED: native unit lacks matching completion state or success sentinel" >&2
+    journalctl -u "${unit}" --no-pager 2>/dev/null | tail -n 80 >&2 || true
     exit 2
   register: epics_env_build_wait
   until: epics_env_build_wait.rc != 1
   retries: 120
   delay: 30
   changed_when: false
-  failed_when: epics_env_build_wait.rc == 2
+  failed_when: epics_env_build_wait.rc not in [0, 1]
 
-- name: Show the installed EPICS-env location
+- name: Record the completed EPICS source or report unavailable provenance
   ansible.builtin.raw: |
-    ls -d {{ path_epics_install }}/*/*/*/setEpicsEnv.bash
+    set -e
+    /usr/local/sbin/epics-env-build-state
+    if [ -e /etc/iocrunner-bake.manifest ] || [ -L /etc/iocrunner-bake.manifest ]; then
+      /usr/local/sbin/record-iocrunner-source app_epics {{ repo_epics_source | quote }} {{ (path_epics_source_src + '/EPICS-env') | quote }} {{ epics_env_version | quote }}
+      printf '%s\n' "EPICS_PROVENANCE_RECORDED: completed source installation"
+    else
+      printf '%s\n' "EPICS_PROVENANCE_UNAVAILABLE: bake manifest absent; source installation verified"
+    fi
+  changed_when: false
+
+- name: Show the verified installed EPICS-env location
+  ansible.builtin.raw: /usr/local/sbin/epics-env-build-state
   changed_when: false

@@ -233,19 +233,62 @@ The query accepts `epics_release_acquisition=distribution|source` and
 `epics_release_output_path`. Distribution selects `repo_epics` and
 `path_epics_local`; source selects `repo_epics_source` and
 `path_epics_source_src` plus `/EPICS-env`. Parent defaults are parsed as data
-and restricted to those keys; their legacy selector declarations do not enter
-the resolver's variable space.
+and restricted to those keys; no selector default is imported from a parent
+into the resolver's variable space.
 
 Output contains exactly integer `schema=1` and nonempty strings
 `epics_env_version`, `acquisition`, `repository` and `checkout_path`.
 The caller supplies fresh output, checks freshness/types/keys and freezes
 inputs with the result. Failed validation produces no result.
 
-The query is prepared while both application roles keep their existing
-defaults and producer behavior. Shared parent dependencies, removal of those
-defaults and expanded EPICS provenance follow the compatible cloud consumer
-landing. The [contract ADR](decisions/ADR-20261204-epics-release-contract.md)
-defines that activation order and the later trusted-reuse boundary.
+Both application roles load `epics_release` as a dependency and have no
+independent selector default. The read-only `epics_release` tag reaches only
+the shared assertion and selected-value diagnostic; it performs no package,
+checkout or build work. Canonical inventory/extra-vars precedence and legacy
+compatibility therefore use the same real role-loading path for standalone
+operators and species. EPICS Base selection is unchanged. The
+[contract ADR](decisions/ADR-20261204-epics-release-contract.md) defines the
+consumer-before-producer activation order.
+
+### EPICS Provenance And Source Completion
+
+Standalone `epics` and `epics_build` operators install the existing provenance
+role before their parent role. The six required schema-1 application fields
+remain; EPICS may carry one optional final nonempty whitespace-free
+`requested=<selector>`. It accepts only the distribution and source EPICS-env
+repositories. Requested intent is separate from actual Git commit, tag and
+dirty state. Distribution records after checkout; source records after native
+success or verified unchanged reuse. Manifest absence is reported explicitly
+as provenance unavailable and never creates or rewrites a bake header.
+
+The source worker checks out `refs/tags/<selector>` with exact-selector
+fallback, preserving vendor acquisition and native make order. Completion is
+controlled by `/var/lib/epics-env/build-state`, root:root mode 0644 below a
+root:root 0755 directory. The file is literal data with exactly
+`build_state_schema=1`, `requested`, `source_commit`, `install_root`,
+`build_flavor` and `activation_path`. Missing, duplicate, unknown or malformed
+fields refuse; the file is never sourced or evaluated.
+
+Reuse compares that state with the requested selector, actual retained origin
+and commit, selected tag/ref, build flavor, install root, and the activation
+path from the retained native configuration. The activation file must exist.
+An existing unknown/mismatched installation refuses before package or
+replacement build work; no implicit rebuild or migration is available. A
+running unit is attached only when its generated worker and state verifier
+match the same request. Native completion requires trusted state plus the
+post-check sentinel; broad installed-tree wildcard matching is not success.
+
+```text
+Shared selector -> read-only fresh/reuse decision
+  -> fresh: detached native build -> install -> make check.env
+     -> atomic build-state publication -> success sentinel
+  -> unchanged: retained checkout + trusted state + activation verification
+  -> actual recorder when a bake manifest exists, otherwise unavailable report
+```
+
+Operational completion state controls build/reuse. The existing application
+manifest record remains provenance. Native installation, reuse/refusal and
+joint-bake acceptance require their separate live evidence.
 
 ### EPICS Binary Distribution
 
@@ -452,7 +495,7 @@ group_vars or carry its own complete group_vars tree.
 | `epics_ioc_engineers` | Ansible / group_vars/all.yml |
 | `path_ioc_runner_root` | Ansible / group_vars/all.yml (derived from `epics_ioc_engineers[0]`) |
 | `nfs_sim_user` / `nfs_sim_group` / `nfs_sim_namespace` | Ansible / roles/nfs_sim/defaults (override via inventory vars) |
-| `epics_env_version` / `epics_env_tag` | Ansible / current parent-role defaults; prepared query uses `roles/epics_release/defaults/main.yml` |
+| `epics_env_version` / `epics_env_tag` | Ansible / shared `roles/epics_release/defaults/main.yml`; canonical input with legacy fallback, consumed by both parent dependencies and the query |
 | `epics_base_version` | Ansible / `roles/epics/defaults/main.yml` |
 | `chrony_*` (`driftfile`, `makestep`, `rtcsync`, `logdir`, `minpoll`, `maxpoll`, `keyfile`, `leapsectz`, `ptp_kvm`) | Ansible / group_vars/all.yml (empty poll/keyfile/leapsectz omit the directive; `ptp_kvm` false stops adding the KVM PTP refclock and leaves its module and udev files in place) |
 | `con_version` / `procserv_version` / `conserver_version` / `ioc_runner_version` | Ansible / group_vars/all.yml (branch, tag, or commit; empty clones default HEAD) |

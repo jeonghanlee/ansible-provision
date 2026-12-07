@@ -76,6 +76,10 @@ function validate_manifest {
     local key
     local tail_value
     local requested_value
+    local repository_value
+    local field_index
+    local -a application_fields=()
+    local -a field_names=(schema repo commit state tag recorded_at)
 
     [[ ! -L "${MANIFEST}" ]] || die "manifest must not be a symbolic link"
     [[ -f "${MANIFEST}" ]] || die "manifest must be a regular file"
@@ -108,14 +112,14 @@ function validate_manifest {
                 [[ "${line}" == base_image\ schema=1\ name=*\ sha256=* ]] \
                     || die "base image record is malformed"
                 ;;
-            app_con|app_procserv|app_conserver|app_epics)
+            app_con|app_procserv|app_conserver)
                 [[ "${line}" == "${key} schema=1 repo="*" commit="*" state="*" tag="*" recorded_at="* ]] \
                     || die "application record is malformed at line ${line_number}"
                 tail_value="${line#* recorded_at=}"
                 [[ "${tail_value}" != *[[:space:]]* ]] \
                     || die "application record has extra fields at line ${line_number}"
                 ;;
-            app_ioc_runner)
+            app_epics|app_ioc_runner)
                 [[ "${line}" == "${key} schema=1 repo="*" commit="*" state="*" tag="*" recorded_at="* ]] \
                     || die "application record is malformed at line ${line_number}"
                 tail_value="${line#* recorded_at=}"
@@ -124,6 +128,26 @@ function validate_manifest {
                     [[ "${requested_value}" == requested=?* \
                         && "${requested_value}" != *[[:space:]]* ]] \
                         || die "application record has extra fields at line ${line_number}"
+                fi
+                IFS=' ' read -r -a application_fields <<< "${line}"
+                [[ "${#application_fields[@]}" == 7 || "${#application_fields[@]}" == 8 ]] \
+                    || die "application record has duplicate or unknown fields at line ${line_number}"
+                [[ "${line}" == "${application_fields[*]}" ]] \
+                    || die "application field separators are malformed at line ${line_number}"
+                for field_index in 1 2 3 4 5 6; do
+                    [[ "${application_fields[${field_index}]}" == "${field_names[$((field_index - 1))]}="?* ]] \
+                        || die "application field order is malformed at line ${line_number}"
+                done
+                if [[ "${#application_fields[@]}" == 8 ]]; then
+                    [[ "${application_fields[7]}" == requested=?* ]] \
+                        || die "application record has an unknown final field at line ${line_number}"
+                fi
+                if [[ "${key}" == app_epics ]]; then
+                    repository_value="${application_fields[2]#repo=}"
+                    case "${repository_value}" in
+                        https://github.com/jeonghanlee/EPICS-env-distribution|https://github.com/jeonghanlee/EPICS-env) ;;
+                        *) die "EPICS repository is not allowed at line ${line_number}" ;;
+                    esac
                 fi
                 ;;
             pip3)
@@ -161,11 +185,17 @@ validate_record_value "repository URL" "${REPO_URL}"
 validate_record_value "checkout path" "${CHECKOUT}"
 
 # The requested ref records the caller's version selector beside the resolved
-# commit; only the IOC runner carries one.
+# commit for EPICS and the IOC runner.
 if [[ "$#" == "4" ]]; then
-    [[ "${APP_NAME}" == "app_ioc_runner" ]] \
-        || die "requested ref is only valid for app_ioc_runner: ${APP_NAME}"
+    [[ "${APP_NAME}" == "app_ioc_runner" || "${APP_NAME}" == "app_epics" ]] \
+        || die "requested ref is only valid for app_epics or app_ioc_runner: ${APP_NAME}"
     validate_record_value "requested ref" "${REQUESTED_REF}"
+fi
+if [[ "${APP_NAME}" == app_epics ]]; then
+    case "${REPO_URL}" in
+        https://github.com/jeonghanlee/EPICS-env-distribution|https://github.com/jeonghanlee/EPICS-env) ;;
+        *) die "EPICS repository is not allowed: ${REPO_URL}" ;;
+    esac
 fi
 
 for command_name in awk chown chmod date git mktemp mv rm sort stat; do

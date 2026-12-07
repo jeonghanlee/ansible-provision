@@ -161,13 +161,38 @@ exactly `schema=1`, `epics_env_version`, `acquisition`, `repository` and
 schema. Repository and checkout defaults come from the acquisition's parent
 defaults as data, with normal inventory/extra-vars overrides.
 
-This is a prepared interface. The application roles still use their existing
-selector defaults, and the EPICS producer still writes its existing record
-form. Parent activation and expanded provenance require the compatible cloud
-consumer handoff. The query adds no operator/Make target or EPICS CLI option;
-IOC-runner `-r` is unchanged. The
+Both application roles load this shared resolver through role dependencies;
+neither parent declares its own selector default. Supply an override in a
+private extra-vars file through the existing operator target:
+
+```bash
+make op.epics.rocky8 ANSIBLE_OPTS='-e @work/private/epics-vars.yml'
+make op.epics_build.rocky8 ANSIBLE_OPTS='-e @work/private/epics-vars.yml'
+```
+
+The source worker tries `refs/tags/<selector>` first, then the exact selector;
+it adds no `release-` prefix. EPICS Base selection is unchanged. The query adds
+no operator/Make target or EPICS CLI option; IOC-runner `-r` is unchanged. The
 [architecture decision](docs/decisions/ADR-20261204-epics-release-contract.md)
 defines the staged contract.
+
+Standalone EPICS operators install the existing provenance recorder before
+their parent role. With a bake manifest, distribution records its actual
+checkout after checkout; source records only after native completion or verified
+unchanged reuse. The optional final `requested` field records the effective
+selector separately from actual Git commit, tag and dirty state. With no bake
+manifest, installation may succeed and reports `EPICS_PROVENANCE_UNAVAILABLE`;
+it creates no manifest or historical bake header.
+
+Source reuse requires root-owned `/var/lib/epics-env` mode 0755 and its
+`build-state` mode 0644. Its six literal fields bind the request, actual source
+commit, install root, build flavor and activation file. State is atomically
+published after native `make check.env`, before the success sentinel. An
+unknown or mismatched existing installation refuses before replacement build
+work; there is no automatic rebuild, force option or migration. A running
+worker is retained only for an identical request/script. Controller selection
+and recorder checks do not establish native installation or bake acceptance;
+the canonical M3 detail records those separate results.
 
 ### Java
 

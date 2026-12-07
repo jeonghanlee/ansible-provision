@@ -1,0 +1,4 @@
+---
+# roles/epics_build/meta/main.yml
+dependencies:
+  - role: epics_release

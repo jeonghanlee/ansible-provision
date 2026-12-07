@@ -17,9 +17,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/ansible-provision, GitHub milestone Backlog
 
-Next session entry point: Read M3's accepted plan20261204_201025, preparation authorization auth20261204_201314 and completed preparation reader report rev20261204_203047 in the indexed review session. The one bounded default-distribution query and preparation reader review are complete at their stated scope. Obtain separate Git authority and actual immutable preparation landing before cloud handoff. Parent defaults and the six-field EPICS producer remain unchanged. G4 still requires the compatible cloud consumer's actual verification and landing before parent/producer activation. No milestone is Ready. Do not reopen completed M1/M2 verification or repository landing.
+Next session entry point: Read work/m3-release-selector-r2/direct-source-130-20261205 and its frozen guest proof/evaluation, source release cmt20261205_042621, live auth20261205_020359 and unchanged plan20261204_201025. All four original direct cells passed initial application and identical-input reapply; the original five T5 applications also passed their declared outcomes. Thirteen of thirteen direct EPICS applications are consumed; T4 and T5 are Passed. All source workers are completed/inactive, and guest work is finished; root owns the original-requester finished notice and verified retained normal shutdown. Preserve original prerequisite/evaluator failures, the consumed bounded exceptions and the unresolved Python dependency conflict. Source activation uses the actual installed script; global profile absence and fixture-only bake headers remain explicit. Controller/reader acceptance remains complete, G4 stays Complete and M3 stays In progress. Producer landing, the cloud-owned native T6 and P013/P014/final independent acceptance remain required and are not released by this record. No direct replay, extra application or new guest is authorized. No milestone is Ready. Preserve completed M1/M2 verification and repository landing.
 
-Remaining work: 1 of 7 milestones. Status tally: 6 Complete and 1 Blocked. Three external gates are Complete and G4 is Open; G2 is retired under D9. Backlog contains no unassigned work. M1, M2 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified. M3's contract review and authorized preparation have results at their stated scope; staged consumer/producer handoffs and full T1-T6 acceptance remain.
+Remaining work: 1 of 7 milestones. Status tally: 6 Complete and 1 In progress. All four external gates are Complete; G2 is retired under D9. Backlog contains no unassigned work. M1, M2 and M4–M7 have their required verification and repository landing evidence, and issue #54 is closed with its final body and state verified. M3 preparation and compatible consumer landings, producer code/controller T1-T3 verification and the producer second-person pass are complete at their declared scope. T4 passed all four direct installation/reapply cells and T5 passed its five original state applications, consuming thirteen direct EPICS calls. Producer landing, native T6 and final independent acceptance remain. Original failed outcomes and the unresolved Python dependency diagnostic remain separately preserved.
 
 Accepted ETL scheduler, journal recording and buffer functionality remains
 supported by its recorded evidence. The completed tooling work retains its
@@ -34,7 +34,7 @@ their recorded unknown or Incomplete outcomes.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Provisioning | M1 | Finish Archiver distribution and source-build acceptance | Milestone | Complete | No | G1, G3, D1, D8 | T1-T3, the corrected second-person pass and origin/master landing at 44c1272 are verified for both acquisition paths; [detail](#m1---finish-archiver-distribution-and-source-build-acceptance) |
 | Provisioning | M2 | Complete SQLite installation on a dedicated VM | Milestone | Complete | No | D1, D9 | T1-T3, retained normal shutdown, the second-person pass and origin/master landing at 98af87b are verified; [detail](#m2---complete-sqlite-installation-on-a-dedicated-vm) |
-| EPICS | M3 | Unify the EPICS-env release selector | Milestone | Blocked | No | G4, D10, D11, D12, D13 | Shared query preparation has one real bounded result; immutable preparation landing and compatible cloud consumer precede parent/producer activation; [detail](#m3---unify-the-epics-env-release-selector) |
+| EPICS | M3 | Unify the EPICS-env release selector | Milestone | In progress | No | G4, D10, D11, D12, D13 | G4 Complete; controller T1-T3 and producer reader PASS; all four direct cells and T5 Passed, thirteen direct EPICS applications; native bake, producer landing and final acceptance pending; [detail](#m3---unify-the-epics-env-release-selector) |
 | Tools | M4 | Resolve final-record coverage after normal shutdown | Milestone | Complete | No | D1, D4, D6 | The declared final-record and identity checks have retained evidence and the shared issue closure is verified; [detail](#m4---resolve-final-record-coverage-after-normal-shutdown) |
 | Tools | M5 | Verify collection during source-store deletion | Milestone | Complete | No | D4, D7 | Actual deletion overlaps collection, native sizes and status are preserved, and retained-output evaluation agrees; [detail](#m5---verify-collection-during-source-store-deletion) |
 | Tools | M6 | Verify accumulation, restart and live measurement overlap | Milestone | Complete | No | D1, D4 | Remaining real measurement regressions have process-bound inputs, observed request intervals and native outcomes; [detail](#m6---verify-accumulation-restart-and-live-measurement-overlap) |
@@ -42,7 +42,7 @@ their recorded unknown or Incomplete outcomes.
 | Gate | G1 | Confirm the delivered middleware baseline and fresh verification environment | External gate | Complete | No | | Merged baseline identities and fresh Rocky 8.10/Debian 13 guest provisionability, private inventories and actual requester preflight are verified; [detail](#g1---confirm-the-delivered-middleware-baseline-and-fresh-verification-environment) |
 | Gate | G2 | Prepare and approve the existing server | External gate | Complete | No | D9 | Retired on 2026-12-03: the dedicated VM replaces the existing-server target; neither former condition is claimed verified; [detail](#g2---prepare-and-approve-the-existing-server) |
 | Gate | G3 | Provide immutable Archiver distribution install inputs | External gate | Complete | No | D8 | The selected private native package has a verified archive identity, all four WAR hashes, source provenance and matching runtime installation contract; [detail](#g3---provide-immutable-archiver-distribution-install-inputs) |
-| Gate | G4 | Provide compatible EPICS provenance consumers | External gate | Open | No | D12 | The cloud-provision owner supplies the compatible validator/default-reader revision, actual verification and landed commit before the producer emits expanded records; [detail](#g4---provide-compatible-epics-provenance-consumers) |
+| Gate | G4 | Provide compatible EPICS provenance consumers | External gate | Complete | No | D12 | Compatible consumer cd9da3fa945d24da1d9aa779956f8794bb64204c, matching five immutable blobs and actual local compatibility evidence independently checked before expanded producer activation; [detail](#g4---provide-compatible-epics-provenance-consumers) |
 
 ### Decisions
 
@@ -377,7 +377,7 @@ M2 requires no further closure operation. D10 separately resumes M3 planning.
 Origin: 6bf1b9d / M3
 Identity History: none
 GitHub Issue: none
-Status: Blocked
+Status: In progress
 
 ##### Summary
 
@@ -390,8 +390,53 @@ legacy compatibility policy; D12 selects coordinated planning with
 r2 contract. Formal review retained that exact contract without correction.
 Authorized resolver/query preparation is implemented with one actual bounded
 default-distribution controller query. Preparation reader report
-rev20261204_203047 records PASS with zero in-scope findings; immutable
-preparation landing, activation and full T1-T6 acceptance remain.
+rev20261204_203047 records PASS with zero in-scope findings. Preparation and
+the compatible cloud consumer have now landed and been independently verified.
+G4 is Complete; P007-P012 producer code is implemented under
+auth20261204_231317. T1 passed at controller scope. T2's original eleven-call
+failure remains preserved; auth20261205_015053 explicitly authorized one
+additional unchanged twenty-case run, which passed 61/61 assertions on the
+corrected source. Both exact baseline manifests then matched and T3's two
+original mutations reached their intended assertion failures, with driver
+4/4. The original recorder suite remains Passed at 52/52 without repetition.
+Controller verification is complete at this scope. Producer reader
+rev20261205_020203 completed the direct second-person pass with R1-R3 PASS
+and all finding counts zero. auth20261205_020359 records the existing accepted
+live-stage authority, subject to each actual resource/input preflight.
+The first distribution/default guest is created and READY; actual provider
+capacity, creation, access, initialization and private inventory records were
+read under cmt20261205_023020. Its earlier key-decision hold is resolved for
+that exact guest. The original common Make2/SSH255 socket-path failure remains
+preserved. auth20261205_024346 separately authorized one shorter private
+ControlPath directory and one common retry on the same retained guest, after
+actual restart preconditions recorded in cmt20261205_024820. That retry and the
+original Python prerequisite completed0. Python's pip output reports an
+unresolved dependency conflict; cmt20261205_025646 keeps it separate from V009
+without claiming compatibility or authorizing a repair/test. The first
+distribution/default initial EPICS application and identical-input reapply
+both completed0 with the expected commit, activation/profile and requested
+provenance. The second distinct fresh guest was independently verified and
+released by cmt20261205_031655 under unchanged auth20261205_020359. Its canonical
+epics_env_version=1.3.0 input, independent commit and actual private runtime
+inputs/source were frozen before the first common call. Common/Python each
+completed0 once, followed by the shipped fixture and initial/reapply EPICS0.
+Actual commit d18e1cd0da2b62580d7d48d6e496bcb7e5757c38, tag/requested1.3.0,
+native activation/profile and standalone provenance match those inputs.
+The same pip dependency diagnostic remains unresolved. The distinct fresh
+source/default guest was verified and released by cmt20261205_033451. Its
+actual native build/check completed, trusted state and sentinel were published,
+and initial/reapply both completed0 with the independently expected source
+commit and actual installed activation. cmt20261205_040803 confirms that source
+activation uses its native installed script; automatic global profile deployment
+is distribution behavior and was not added. All five original T5 applications
+then ran once with their expected outcomes and actual original-file/role
+restoration. The final source/1.3.0 cell was separately released by
+cmt20261205_042621 after verified fresh resource/input preflight. Its native
+initial/reapply completed0 with the expected commit, trusted state, installed
+activation and requested provenance, without a replacement worker. T4 is Passed
+for all four cells and T5 is Passed; thirteen of thirteen direct applications
+are consumed. Guest work is finished. T6, producer landing and final independent
+acceptance remain.
 
 ##### Scope
 
@@ -411,7 +456,7 @@ Only the owning cloud-provision session changes that repository's files.
 
 - [ ] One override changes the release used by both roles.
 - [ ] Provenance records the effective release with and without an override.
-- [ ] Every species playbook passes its syntax check.
+- [x] Every species playbook passes its syntax check.
 - [ ] The coordinated consumer accepts the agreed old/new record forms, both supported EPICS repository identities and the effective bake selector; both repository owners report their own verification and landing.
 
 ##### Dependencies And Decisions
@@ -420,7 +465,7 @@ Only the owning cloud-provision session changes that repository's files.
 - D11 selects the canonical input and legacy compatibility policy on 2026-12-04; it does not accept the full plan or authorize implementation.
 - D12 selects coordinated producer/consumer planning on 2026-12-04. The separate-provenance alternative is no longer the selected scope.
 - D13 records owner approval of r2, Q4 and the revised budget, with explicit direction to proceed together. The selected L / Mode B / hybrid session and contract review are complete; existing authority is recorded against the final named mapping and is not requested again.
-- G4 is a behavioral compatibility dependency: the observed external parser rejects the proposed record expansion. While G4 is Open, M3 is Blocked; resume as Not started when the consumer handoff completes. Authorized resolver/query preparation retains old parent defaults and producer behavior before that handoff.
+- G4 is a behavioral compatibility dependency. Its former Open state blocked M3 with resume as Not started. The compatible consumer evidence and actual immutable landing were independently verified on 2026-12-04; G4 is Complete. M3 resumed and is In progress because auth20261204_231317 releases active P007-P012 implementation/controller verification under the same accepted plan.
 - The source facts below were inspected at repository baseline `a78c683b91bcb2c5ae998e1b2402e5b1d4857e49`. They are code observations, not new runtime test results.
 - The exact r2 scope and budget have owner approval under D13. Both owners' direct progress instructions have been observed; neither peer message supplies the other's permission. The owner separately selected the session roles and workflow, recorded in its README.
 
@@ -428,10 +473,10 @@ Only the owning cloud-provision session changes that repository's files.
 
 Plan Status: accepted
 Plan Acceptance: 2026-12-04; D13 accepts the exact M3-joint-r2 contract, Q4 and revised budget. Final conv20261204_200435 retains those bytes; plan20261204_201025 maps that same accepted contract to files without superseding its technical scope.
-Implementation Authorization: 2026-12-04; auth20261204_201314 records the owner's existing direction against plan20261204_201025 for P001-P005 and P006's evidence/reporting subset. P007-P014 are not released; their staged prerequisites remain. No Git action, immutable handoff before actual landing or premature expanded-record emission is authorized.
+Implementation Authorization: 2026-12-04; auth20261204_201314 records preparation authority against plan20261204_201025. Preparation and its external handoff are complete. After verified compatible consumer landing, auth20261204_231317 records current owner direction for P007-P012 implementation and controller V001/V002/V004-V008. On 2026-12-05, auth20261205_015053 records the bounded owner exception for one additional unchanged twenty-case parent invocation, preserving the original eleven calls and making 31 physical V005 calls total; it is now consumed. The two original V007 exposures followed successful exact current baseline checks. No source-only dispatcher, fixture, assertion or technical-plan change was authorized. After hand20261205_020149 and actual reader acceptance rev20261205_020203, auth20261205_020359 records the existing V009/V010 authority for four sequential fresh guests and thirteen direct applications. cmt20261205_023020 supersedes the first guest's historical key-decision hold after actual creation/READY evidence. Its real inputs/source were frozen before the original failed common prerequisite. The owner's direct option1, recorded in auth20261205_024346, permits only the shorter private ControlPath directory and one additional common call on the same retained guest. Actual restart/capacity/identity/access evidence in cmt20261205_024820 released that continuation; all other inputs/source remained unchanged. The common retry0 consumed the exception; the original Python prerequisite0, shipped fixture and two original first-cell EPICS applications then ran. cmt20261205_025646 classifies the real pip conflict as an unresolved limitation without adding a Python compatibility assertion, probe or repair. After the completed first-cell handoff and verified retained shutdown, cmt20261205_031655 verifies the distinct fresh second guest and releases only the original distribution/1.3.0 cell under unchanged auth20261205_020359. Actual second-cell inputs/source/argv were frozen; common/Python each ran once0 and the two original EPICS applications completed0, without using the consumed first-cell retry exception. P012 records both distribution cells and the subsequent original source/default resource release cmt20261205_033451. The source initial/reapply and five original V010 applications completed, totaling eleven direct calls. cmt20261205_040803 applies the existing native source activation contract without adding global login-profile behavior. cmt20261205_041004 bounds one tool-only evaluation from verified frozen copies; the unsuccessful original evaluator and all native source proofs remain unchanged. No new guest/application or assertion followed that recovery. The original fourth source/1.3.0 cell was subsequently released by cmt20261205_042621 after actual verified fresh resource inputs. Its canonical-only1.3.0 input, exact environment/Make argv and116 source members were frozen before common/Python, shipped fixture and the original two EPICS applications completed0. All thirteen direct calls are now consumed. This status update releases no retry, extra application or T6. P013/P014 retain their later gates. No Git action, cloud edit or additional controller run is released.
 Superseded Plan Artifacts: none
 
-###### Current Implementation And Constraints
+###### Baseline Implementation And Constraints
 
 | Area | Observed Source | Consequence For The Plan |
 | --- | --- | --- |
@@ -475,14 +520,18 @@ must be verified through actual role loading.
 ###### Shared Resolver And Preparation Boundary
 
 The accepted shared-default mechanism is an internal `epics_release` role
-with one default declaration and a read-only input guard. Preparation provides
+with one default declaration and a read-only input guard. Preparation provided
 the actual role and controller query while retaining both parent defaults.
-After verified G4 handoff, both parents load it, including without repository
-inventory variables. It adds no public operator or Make target. The files are
+After verified G4 handoff, both parents now declare that shared dependency and
+remove their independent defaults. Distribution loading, including a complete
+custom inventory, and all ten source-parent cases have actual passing selection
+evidence from the authorized additional run. The original source-load failure
+is retained separately. It adds
+no public operator or Make target. The files are
 `roles/epics_release/defaults/main.yml` and
-`roles/epics_release/tasks/main.yml`, with dependencies to be declared at activation in
+`roles/epics_release/tasks/main.yml`, with dependencies declared in
 `roles/epics/meta/main.yml` and `roles/epics_build/meta/main.yml`.
-At activation, parent role defaults stop defining independent selectors. Normal inventory and
+Parent role defaults no longer define independent selectors. Normal inventory and
 extra-vars precedence remain effective; the resolver must not overwrite an
 explicit caller value. The file layout follows the unchanged approved r2;
 the public input policy is selected under D11.
@@ -685,18 +734,37 @@ Preparation provides the actual shared role/query, bounded query driver and
 contract ADR/index. Exactly one real default-distribution query completed at
 2026-12-04T20:20:13.618960+00:00 with native status 0; scope and evidence are
 recorded below. Parent defaults/dependency loading and recorder bytes remain
-unchanged. Immutable preparation landing is pending separate Git authority;
-no consumer handoff or parent/producer activation is claimed.
+unchanged at that preparation boundary. Under separate owner Git authority,
+contract 8222c874c6694519f1644acd6e1207fb6c84451d and executable preparation
+dcf131efb332125fd421943e34689df27d35f642 landed; the successful post-push fetch
+at 2026-12-04 21:49:57 UTC showed HEAD=origin/master, 0/0 and clean. Actual
+receipts and the successful cloud notice are retained in
+`work/m3-release-selector-r2/preparation-landing-20261204.json` and final
+handoff hand20261204_215540. This completes P006's preparation external handoff.
+
+The compatible cloud consumer subsequently landed at
+cd9da3fa945d24da1d9aa779956f8794bb64204c. Its actual landing record,
+`cloud-provision/work/m3-cloud-consumer-landing-20261204.md`, and complete
+reader report rev20261204_230235 were read. Auth20261204_231317 records the
+Facilitator's independent native GitHub master-ref observation and equality of
+all five immutable source blobs to the reader-accepted target. The retained
+corrected local suite is native 0 with 224/224 assertions; the original
+unsuccessful outcome remains preserved. Its declared partial promotion-boundary
+coverage establishes no native bake. These observations close G4 before
+expanded producer emission; they do not establish producer or T6 acceptance.
 
 Source reuse follows approved Q4 of the unchanged r2 contract. It replaces the earlier
 unselected `/var/tmp/epics-env-build.config` candidate with the specified
-root-owned operational build state. No migration or file creation has run.
+root-owned operational build state. No migration or automatic rebuild is introduced.
 The existing application record remains the provenance record; operational
 completion state only controls whether native build work may be skipped.
+The source role implements the strict literal six-field state, actual retained
+origin/ref/commit and native activation-path checks, atomic post-check state
+publication, and a running-worker identity check. The default source cell now has actual native build/check completion, unchanged reuse, trusted-state refusals, explicit unavailable provenance and correct-role restoration evidence below. The separately released nondefault source cell now has matching native completion/reuse evidence below. The native bake remains unrun.
 
 ###### Ordered Implementation Work After Acceptance
 
-1. Preserve D11-D13 and the final unchanged contract review. Execute only IDs released by the final named authorization; retain the compatibility sequence above. The current release covers preparation and its evidence only.
+1. Preserve D11-D13 and the final unchanged contract review. Execute only IDs released by the final named authorization; retain the compatibility sequence above. Preparation and consumer handoffs are complete; auth20261204_231317 releases P007-P012 implementation and controller verification before live resource preflight.
 2. Use the observed default pins and proposed `1.3.0` alternate below to finalize the accepted live input table. Recheck tag resolution and full native tree membership before execution; a metadata query establishes availability, not a successful installation. Preserve actual immutable identities under private `work/`; reusing the default under another spelling cannot prove an override.
 3. Prepare the actual shared default, read-only guard and controller query while retaining parent defaults and producer behavior. Update both consumers only after verified compatible consumer landing closes G4. Preserve distribution minimal/full clone behavior, its versioned activation path, source tag-first/exact-ref fallback, OS package branches and detached build lifecycle.
 4. Bind source reuse to verified installed identity. Add the accepted install record after successful native completion; reject mismatches and unknown installed state without claiming a successful selection or starting a replacement build. A changed-input diagnostic is separate from a successful unchanged-input reapply.
@@ -822,12 +890,12 @@ change returns for owner direction.
 
 | Label | Observed At | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | 2026-12-04T20:20:08.217369+00:00 | Controller, preparation Bash only | Pending | Bash syntax and plain ShellCheck returned 0 with retained native receipts. All 14 species syntax checks remain unrun until activation; this is partial T1 scope. |
-| T2 | Not run | Controller | Pending | Contract review is complete. The preparation driver runs only the actual query; all 20 actual-parent cases remain unimplemented/unrun for the G4-gated stage. |
-| T3 | Not run | Isolated fixture environment | Pending | Existing recorder bytes/suite remain unchanged. Its suite, six EPICS scenarios and two mutations are not run during preparation. |
-| T4 | Not run | Dedicated VMs, not requested | Pending | Approved inputs have observed public identities; compatibility handoffs remain outstanding. No installation ran. |
-| T5 | Not run | Dedicated source VM, not requested | Pending | Q4 is approved; trusted-reuse activation and all live existing-state cases remain unrun. |
-| T6 | Not run | Native joint-bake VM, not requested | Pending | The five-guest budget and bake are approved; compatible consumer/producer landings and native execution remain prerequisites. |
+| T1 | 2026-12-04T23:32:52.893992+00:00 | Controller, Ansible core 2.19.11 | Passed | Exactly 14 shipped species syntax invocations were native 0, with 16/16 driver assertions. Changed Bash syntax and plain ShellCheck passed at final versions; the original SC2015 info failures and their source bytes are separately retained. See activation-record-20261204 and species-syntax.CMJ8pm. |
+| T2 | 2026-12-05T01:53:23.870332+00:00 | Controller, real shipped parent operators; selection only | Passed at controller scope | auth20261205_015053's one additional unchanged twenty-case invocation was native 0, 61/61 assertions: ten distribution and ten source cases. The original eleven calls, source-default native4 and driver 30/31 Incomplete remain in parents.tJc20I and activation-record-20261204/parents. Total V005 physical calls: 31. Current successful evidence: parents.SwQOMm and controller-rerun-20261205/parents. No installation is claimed. |
+| T3 | 2026-12-05T01:54:06.968253+00:00 | Real recorder, isolated root user/mount namespace and filesystem Git fixtures; two scratch mutations | Passed at controller scope | Original existing suite once plus six EPICS scenarios remains native 0, 52/52, including interruption/atomic checks; no suite repeat. Exact fresh parent and unchanged recorder baseline manifests matched. The original two mutation exposures each reached their intended assertion with targeted status 1: M001 selected 9.9.9 instead of 1.5.0; M002 emitted six fields instead of seven. Mutation driver native 0, 4/4. See mutations.4iid2a, controller-rerun-20261205, recorder.8fIz37 and activation-record-20261204/recorder-suite. The earlier identity-preflight failure and both original manifests remain unchanged. |
+| T4 | 2026-12-05T04:53:40.080721+00:00 | Four distinct fresh Rocky 8.10 guests: distribution/default and1.3.0, source/default and1.3.0 | Passed | All eight original installation/reapply applications completed0; the five separate T5 calls bring the direct total to13/13. Earlier three-cell proofs remain immutable. Final source1.3.0 initial0 and same-input reapply0/changed0 match independent commit96736196236fd1009f6e674cdea5e0464e886216, clean tag/requested1.3.0 and native1.3.0/rocky-8.10/7.0.10 activation. Actual check.env findings0/unit Succeeded, root-owned six-key completion state and original sentinel are retained. Full unit/journal bytes remain equal except collection timestamp/header; state/sentinel/checkout/activation remain unchanged. Both ordinary-account activations0 have identical1038-byte output. Actual empty source PROFILE_CANDIDATES remains explicit under cmt20261205_040803. Atomic helper publication metadata and manifest recorded_at refresh remain visible. Shipped standalone fixture retains its synthetic1.2.2 header and is not native bake identity. See direct-source-130-20261205, frozen58-member guest proof and guest-evaluation0; earlier failure/recovery and Python conflict remain separately preserved. Native T6 unrun. |
+| T5 | 2026-12-05T04:16:28.586563+00:00 | The completed default source guest; original five state applications | Passed | Different-selector and separately missing-state calls each native2 at the trusted-state guard before build work. Actual original state was restored with bytes/inode unchanged. Absent-manifest call native0 reused the installation, explicitly reported unavailable and left no fabricated manifest; actual original manifest was restored. Exact whole old baseline role c884d1b49a18d7a04e20df69703e09d0fff0206c8fe2ab3d9e9e7d86b641faa6 incorrectly accepted equal canonical/legacy1.3.0 with native0 while actual installation/state remained1.5.0. Exact correct-role bytes were restored and the fifth call native0 verified unchanged default reuse/provenance. All116 original source hashes, native journal and installed activation bytes are restored/unchanged; no replacement build or extra application. See v010-inputs, v010-* receipts, original-record restoration, guest-proof and guest-evaluation under direct-source-default-20261205. |
+| T6 | Not run | Native joint-bake VM, not requested | Pending | Consumer landing is verified; producer landing and native/resource preflights remain. No native bake ran. |
 
 Preparation Q2 evidence is separate from T2 parent selection and T4-T6
 installation acceptance. Exactly one shipped query ran through Ansible core
@@ -844,17 +912,336 @@ Bash/ShellCheck receipts are under
 `work/m3-release-selector-r2/preparation-record/`. The three preparation
 assertions passed; no query or functional check was automatically rerun.
 
+Activation controller evidence is retained under
+`work/m3-release-selector-r2/activation-record-20261204/`, with exact native
+argv, UTC/monotonic receipts, source identities and full streams. The original
+one-query preparation evidence remains an immutable observation of preparation
+commit dcf131efb332125fd421943e34689df27d35f642; later activated source bytes are
+not silently substituted for that run. No additional query ran.
+
+V005's failed raw-block source and the actual installed Ansible splitter are
+preserved in `parents-failure-source/`. The corrected source uses an explicit
+field counter, avoiding the Jinja comment opener in Bash array-length syntax.
+The original failed native result remains Failed. The later source-selection
+result comes from the separately authorized actual twenty-case run, not from
+the earlier syntax result.
+
+The producer driver conservatively freezes all role sources. The existing
+successful distribution baseline therefore detects the subsequent source-only
+counter correction as one checksum mismatch, although the distribution guard,
+operator, assertion and recorder bytes are unchanged. The original V007
+preflight stopped at that identity prerequisite without a mutation exposure.
+After the authorized additional parent run, its fresh successful default case
+and the unchanged recorder clean-selected case passed their exact full-source
+manifest checks; both intended mutations then ran once. No baseline scope was
+narrowed and no original manifest was rewritten.
+
+The earlier Facilitator-requested
+`activation-record-20261204/source-only-continuation.patch` remains unapplied
+and is no longer the proposed continuation. The full-snapshot identity guard
+also requires a fresh exact current-tree distribution baseline; a source-only
+entry would not satisfy it. Both original baseline manifests remain unchanged.
+
+auth20261205_015053 records the owner's bounded additional-run approval.
+The SAME existing `--parents` twenty-case driver completed once more on the
+frozen corrected source, giving 31 physical V005 calls including the preserved
+original eleven. No test-interface, fixture or assertion changed. Both exact
+baseline checks were native 0 before the two original V007 exposures, whose
+native receipts, source hashes, intended failures and actual manifest are
+retained under `controller-rerun-20261205/` and `mutations.4iid2a/`.
+M001's targeted parent invocation and M002's targeted recorder invocation are
+V007 exposures, separate from V005's 31 calls and the original V006 suite.
+No third parent invocation, baseline-only application, extra mutation,
+query or recorder/species repeat ran or is authorized by this record.
+
+On 2026-12-05, direct second-person report rev20261205_020203 accepted the
+complete frozen fifteen-file producer target: R1-R3 PASS, Must-Fix/Minor/Info/
+Hygiene/Other all zero. This is the completed reader gate, not a new functional
+run or native installation result. auth20261205_020359 records the existing
+accepted four-guest/thirteen-application live scope without changing the plan.
+
+The first distribution/default request, M3-direct-dist-default-r1, initially
+returned input-required before creation, as preserved in cmt20261205_021007.
+cmt20261205_023020 supersedes that hold after provider-owned exact key approval
+and actual creation/READY. The Implementer independently read the actual
+requester/creation, precreate native0/FIT, host/guest initialization, key-only
+access, sudo and private inventory records. The fresh guest matches Rocky 8.10,
+2 vCPU, 8192 MiB and 64 GiB. Root and Implementer made no key or trust change.
+
+The first cell froze its actual private inventory/host, empty extra-vars,
+exact Make argv, source hashes and source archive before running the shipped
+common prerequisite once. Its capture interval was
+2026-12-05T02:34:20.526324+00:00 through
+2026-12-05T02:34:21.053647+00:00. The supported host runtime permission was
+used on this first Make call. Make returned2; the first RedHat detection task
+reported SSH255 and an owned controller ControlPath too long for a Unix-domain
+socket. The actual recap was ok0, changed0, unreachable1, failed0. This is a
+failed transport prerequisite with T4 Incomplete, not an observed EPICS install
+failure. The original native argv, streams, status and source/input identities
+are retained under `work/m3-release-selector-r2/direct-dist-default-20261205/`.
+That original failed attempt ended before Python, fixture or EPICS; its inputs
+and proof bytes remain immutable. Root verified retained normal shutdown in
+cmt20261205_024131. The owner's later direct option1 authorized only the private
+ControlPath directory change and one additional common call, recorded in
+auth20261205_024346. The same retained guest's actual restart READY at
+2026-12-05T02:46:31.512852Z, native start0/FIT and unchanged disk/inventory/access
+were read under cmt20261205_024820 before separate continuation inputs were
+frozen. All other runtime inputs and all116 source identities stayed unchanged.
+
+The actual common retry completed0 at2026-12-05T02:51:15.907781+00:00, recap
+ok13/changed5/unreachable0/failed0. Common total is2 including the original
+failure, and the additional-call authority is consumed. The original unused
+Python prerequisite ran once0 through2026-12-05T02:55:06.456899+00:00, recap
+ok1/changed0/unreachable0/failed0. Its real pip output reports pvxslibs1.5.4a1
+requiring epicscorelibs>=7.0.11.99.0.0a1,<7.0.11.99.1 while installed
+epicscorelibs is7.0.10.99.0.2. This remains an unresolved dependency limitation;
+no import/solver test, package repair or compatibility claim was made.
+cmt20261205_025646 applies the existing V009 scope without discarding that
+diagnostic or adding a new acceptance criterion.
+
+The shipped --write-manifest-fixture generator and actual guest transfer each
+ran once0. Fixture bytes retain their existing1.2.2 header and synthetic bake
+identity, explicitly labeled standalone filesystem input rather than native
+bake provenance. The real standalone operator installed the unchanged recorder.
+Initial EPICS ran2026-12-05T02:57:38.843191+00:00 through
+2026-12-05T02:59:26.303252+00:00, native0. Identical-input reapply ran
+2026-12-05T03:00:25.257736+00:00 through
+2026-12-05T03:00:30.897835+00:00, native0. Actual checkout origin, commit, clean
+tag1.5.0, sparse tree, native activation/profile and installed recorder hash
+match their frozen expectations. Both ordinary-account profile activations
+completed0 with byte-identical output. The root-owned0644 manifest has one
+seven-field app_epics record, same actual commit/requested1.5.0 and an updated
+recorded_at. Complete observations differ only at that timestamp and the
+corresponding manifest hash. No source worker/build was launched. Guest work
+is finished for that first cell. Its unchanged evidence under continuation-1
+ended at two of thirteen direct applications and precedes the separately
+released second cell below. Actual retained normal shutdown was verified;
+the Implementer performed no lifecycle action.
+
+The original second distribution/1.3.0 cell received a distinct fresh bare
+guest under cmt20261205_031655. Its actual provider creation0 ran03:11:14Z
+through03:12:44Z after matching native0/FIT, followed by after-create0/FIT.
+Actual READY at03:13:58.494083Z, creation/guest/host/inventory records, key-only
+access/sudo, cloud-init done and both EPICS paths absent were read before
+execution. The provider followed its own maintained identity policy; root
+and Implementer changed no key/trust/configuration or provider file.
+Private canonical-only vars1.3.0, exact inventory/limit/env/argv and116 source
+members were frozen under work/m3-release-selector-r2/direct-dist-130-20261205.
+A short owned ControlPath was the cell's initial input. Source bytes match
+the accepted producer; no first-cell retry exception applies here.
+
+Second-cell common ran03:19:55.517294Z..03:20:26.309325Z, native0,
+ok13/changed5/unreachable0/failed0. Python ran03:20:39.489758Z through
+03:20:53.865604Z, native0, ok1/changed0/unreachable0/failed0. Its actual pip
+output repeats the previously recorded pvxslibs/epicscorelibs conflict; that
+limitation remains unresolved without a compatibility probe or repair.
+The shipped fixture generator and real filesystem-boundary transfer each
+ran once0; the original1.2.2/synthetic header remains a labeled fixture.
+
+The second initial EPICS application ran03:21:25.883838Z through
+03:22:46.848345Z, native0. Exact-input reapply ran03:23:48.018005Z through
+03:23:53.874629Z, native0. Actual checkout origin and independent commit
+d18e1cd0da2b62580d7d48d6e496bcb7e5757c38, clean tag/requested1.3.0 and sparse
+tree1.3.0/rocky-8.10/7.0.10 match frozen inputs. Both ordinary-account native
+profile activations return0 with identical954-byte output. Profile, actual
+activation script and installed recorder bytes remain unchanged on reapply;
+the root-owned0644 manifest contains one seven-field app_epics record and
+refreshes recorded_at only. Complete native observations match except that
+timestamp and corresponding manifest hash, as evaluated from retained real
+streams. No source worker/build, extra application, retry, controller repeat
+or third cell ran. Both distribution cells are Passed; T4 overall remains
+Incomplete. Cumulative common3 includes the original failed call and its
+accepted one retry; Python2, fixture generation/transfer2 each, EPICS4 of13.
+Nine direct applications remain unrun. This guest's work is finished; root
+owns the finished notice and verified normal shutdown with all resources
+retained. No source/Git/cloud/README changes were made by this continuation.
+
+The original third source/default guest was independently verified and
+released by cmt20261205_033451 under unchanged auth20261205_020359. Its actual
+fresh creation0/capacity0-FIT, READY, platform/access/initialization, absent
+EPICS paths and generated inventory were read before input freeze. Default
+vars contain no selector override. The exact inventory/limit/env/argv and
+all116 source members were frozen before the original common prerequisite.
+Common ran03:41:29.007493Z..03:42:08.728591Z once0; Python ran
+03:42:17.336797Z..03:42:28.510131Z once0 with the same unresolved dependency
+conflict. Shipped fixture generation and actual filesystem-boundary transfer
+each ran once0, retaining the original synthetic1.2.2 header.
+
+Source initial ran03:42:57.429110Z..04:05:34.787182Z, native0,
+ok10/changed2/unreachable0/failed0. The one actual detached native worker
+completed its existing package/vendor/native Make sequence, make check.env
+findings0 and Succeeded at04:05:31.232565Z. The full6604556-byte terminal
+journal and active-worker identity are retained; final unit is inactive/dead,
+MainPID0 and collected. The root0755 state directory holds the actual root0644
+six-key206-byte completion record, SHA256c62fa5dc3fd24769bdb4c05d9dfa69cf2a68e5bced1cf82c71feb564307013ce,
+with requested1.5.0, expected source commit, install_root/opt/epics,
+internal flavor and native activation path. The actual success sentinel follows
+native completion. Same-input reapply ran04:07:33.964157Z..04:07:35.434751Z,
+native0/changed0, with verified unchanged installation. State/sentinel,
+retained checkout and complete native journal remain unchanged. Atomic helper
+publication metadata and manifest recorded_at refresh are retained as actual
+changes, not hidden as a rebuild or selection change.
+
+Actual native activation is /opt/epics/1.5.0/rocky-8.10/7.0.10/setEpicsEnv.bash,
+8889 bytes, SHA256ec58a4e0a69186f6bf5f5a3c9aad2c14e85a8094beb806619b636b2255e0df99.
+Three ordinary-account activations, initial/reapply/final, each return0 with
+identical1038-byte output and selected Base7.0.10/host architecture/command
+paths. No source global login profile was created or claimed; actual empty
+PROFILE_CANDIDATES is preserved under the existing-contract classification
+cmt20261205_040803. Actual used vendor commits are uldaq-env
+5bf26d9a87095b2beb8ac6d981fe9db24dcf2a13 and open62541-env
+ab7570088aa813cc1a906db6a638bd332ef03df1; acquisition policy is unchanged
+and no vendor reproducibility claim is made.
+
+The original local baseline-evaluation1 occurred before behavioral comparisons
+because dynamic enumeration included its own starting receipt. Its actual
+argv/traceback remain preserved. cmt20261205_041004 records bounded tool-only
+recovery: the original89-member proof and two controls were verified on a
+separate91-file copy. Only receipt enumeration and copy-path relocation changed;
+assertions/expected values/normalization stayed unchanged. One corrected local
+evaluation0 established the complete baseline; native post-checks0 confirm all
+original/copy bytes unchanged. No guest/application was repeated.
+
+Original T5 then ran once each: different selector04:12:08.805357Z..
+04:12:09.757557Z native2; missing-state04:13:03.287353Z..
+04:13:04.151504Z native2; absent-manifest04:14:00.948266Z..
+04:14:02.314909Z native0; exact old-guard exposure04:15:18.293318Z..
+04:15:19.454326Z native0; correct-role restoration04:16:05.567525Z..
+04:16:06.955022Z native0. The first two are expected native refusals before
+replacement work, separately recorded from failed checks. Actual moved state
+and manifest originals were restored, without synthesized replacement data.
+Absent-manifest reporting explicitly remains unavailable and no manifest was
+fabricated. Equal canonical/legacy alternate1.3.0 inputs exposed the actual old
+wildcard acceptance of retained1.5.0. The complete original baseline role was
+used, then exact correct role bytes/mode/mtime restored; all116 source hashes
+match. The final correct application reused the same installation and recorded
+actual default provenance. Full native journals remain unchanged through every
+state case; the original sentinel, trusted-state bytes/inode/mtime and actual
+activation bytes remain. The expected move-related state ctime/directory metadata
+and atomic helper/manifest publication metadata remain visible.
+
+Final actual observations through04:16:28Z and frozen180-member guest proof
+ad919890f91eb56b472ed3a180b67cac6f05e56111b89cbd1189a97f5c74909d,
+with guest-evaluation0, retain the complete source/default and T5 results.
+This cell consumed exactly7 EPICS calls, cumulative11 of13. Common cumulative4
+includes the preserved original failure/accepted retry; Python3 and shipped
+fixture generation/transfer3 each. Guest work is finished with no active native
+worker. Root owns the finished notice and verified retained normal shutdown;
+the Implementer performed no lifecycle action and makes no new resource claim.
+At that third-cell boundary, source/1.3.0 and T6 were unrun. Earlier proofs
+remain immutable; no controller/query/suite/species/mutation repeat followed.
+The separately released final direct cell is recorded below.
+
+The final original source/1.3.0 cell was released by cmt20261205_042621 under
+unchanged plan20261204_201025/auth20261205_020359. Its distinct fresh Rocky8.10
+resource had actual creation0/N1 capacity0-FIT, READY/access/sudo/cloud-init and
+absent-EPICS evidence. The Implementer read the actual provider inventory and
+independent native tag/tree records, then froze canonical-only1.3.0 vars,
+ordered inventories, one-host limit, complete environment/Make argv and all116
+source identities. Provider-owned identity handling granted no root or
+Implementer trust/configuration exception. Inputs and source archive are under
+work/m3-release-selector-r2/direct-source-130-20261205.
+
+Common ran04:31:57.790152Z..04:32:40.326731Z once0, recap ok13/changed5/
+unreachable0/failed0. Python ran04:32:53.568715Z..04:33:14.432068Z once0,
+recap ok1/changed0/unreachable0/failed0, retaining the same unresolved pip
+conflict under cmt20261205_025646. Shipped fixture generation and actual
+filesystem-boundary transfer each ran once0. The unchanged371-byte synthetic
+header remains labeled standalone fixture input, not native bake identity.
+
+Initial source application ran04:33:44.041288Z..04:51:51.772558Z native0,
+recap ok10/changed2/unreachable0/failed0. Actual native package/vendor/Make
+work completed with check.env findings0 and unit Succeeded. The complete
+5965488-byte terminal unit/journal is retained; the collected unit is
+inactive/dead/not-found with MainPID0. Actual source origin and independent
+commit96736196236fd1009f6e674cdea5e0464e886216, clean tag1.3.0 and native
+/opt/epics/1.3.0/rocky-8.10/7.0.10 installation match the frozen inputs.
+The root0755 state directory contains the actual root0644 six-key206-byte
+completion record, SHA256a35315d7eae705424c217d8069503eba891dddc2c4163e8753e211b31b82446f,
+with requested1.3.0, exact source commit, /opt/epics root, internal flavor
+and native activation path; the original success sentinel follows completion.
+
+The identical-input reapply ran04:53:04.263272Z..04:53:05.812853Z native0,
+changed0 and verified unchanged installation. Complete unit/journal bytes
+match apart from collection timestamp/header; no replacement worker ran.
+Actual state/sentinel bytes, ownership/modes, device/inode/times, checkout,
+vendor observations and installed activation bytes remain unchanged. Atomic
+helper publication inode/mtime/ctime and manifest publication metadata refresh
+remain visible. The manifest retains the exact fixture header and one seven-key
+app_epics record with the expected actual source identity/tag/requested1.3.0;
+only recorded_at changes within the application record.
+
+The actual8743-byte native activation script has SHA256
+3462cd4033e68bb4eb9bb12bc6b5135f4da330450112624bfb614407e44ca9ec.
+Both ordinary-account installed-script activations return0 with identical
+1038-byte output, SHA256bcc14dc05a2b346ce22c8a330bb3718b3c23f0993377c378517b77b5cdbc67e7,
+showing the selected1.3.0 root, Base7.0.10, modules/host architecture and actual
+caget/softIoc paths. Final activation finished04:53:40.080721Z. Global source
+profile absence is retained under cmt20261205_040803; login activation is not
+claimed. Actual vendor commits remain uldaq-env5bf26d9a87095b2beb8ac6d981fe9db24dcf2a13
+and open62541-envab7570088aa813cc1a906db6a638bd332ef03df1, without a vendor
+reproducibility claim.
+
+The original58-member guest evidence was frozen before local evaluation,
+with proof SHA256bea529d3350092ed0d26751a4f0cf6c1d92cf5ed01c6b1bb08b7ead5ca147d07.
+One actual saved-evidence evaluation completed0 at04:55:00.033993Z, verifying
+all original member/stream hashes before and after the complete declared
+comparisons. Evaluation output is outside frozen input membership; no guest
+or application replay followed. This cell consumed exactly2 EPICS calls,
+cumulative13/13. T4 Passed all four cells; T5's earlier five outcomes remain
+Passed and unchanged. Cumulative common5 includes the preserved first failure
+and consumed accepted retry; Python4, fixture generation/transfer4 each.
+Guest work is finished with no active worker. Root owns the original-requester
+finished notice and verified retained normal shutdown; the Implementer performs
+no lifecycle action or further guest command. Producer landing, native T6 and
+P013/P014/final independent acceptance remain required.
+
 ##### Closure Evidence
 
 Not complete. D11-D13 retain the canonical input, coordinated scope and exact
 approved r2/Q4/budget. Contract review and the final named mapping are recorded;
 authorized preparation has actual bounded query and changed-Bash evidence.
 Preparation reader review completed at rev20261204_203047 with PASS and zero
-in-scope findings. Separate Git authority and actual immutable preparation
-landing remain pending; P006's external handoff is incomplete. G4 remains Open
-and M3 Blocked. Parent/producer
-activation, full T1-T6 acceptance, both landings and final independent closure
-acceptance remain required. No VM or native installation ran during preparation.
+in-scope findings. Contract 8222c874c6694519f1644acd6e1207fb6c84451d and
+preparation dcf131efb332125fd421943e34689df27d35f642 have verified landings;
+P006's cloud notice and immutable external handoff are complete. Compatible
+consumer cd9da3fa945d24da1d9aa779956f8794bb64204c and matching evidence were
+independently verified as recorded in auth20261204_231317. G4 is Complete and
+M3 is In progress. P007-P012 code and controller reporting are implemented.
+Controller T1-T3 verification is complete at its declared scope: original
+species syntax and recorder results, the explicitly authorized additional
+twenty-case parent run and the original two intended mutation failures above.
+The original eleven-call failure and failed identity preflight remain preserved;
+the bounded additional-run authority is consumed. The earlier source-only
+patch is retained unapplied. Producer second-person acceptance completed at
+rev20261205_020203 with R1-R3 PASS and all finding counts zero. Existing live
+authority is recorded in auth20261205_020359. cmt20261205_023020 records the
+actual first guest's creation/READY and resolved provider-owned preflight.
+The original common socket-path failure remains preserved. The later bounded
+owner-authorized continuation, actual same-disk restart release and native
+common/Python0 outcomes are recorded above; the common retry authority is
+consumed. The Python dependency conflict remains unresolved and separate from
+V009. The completed first-cell handoff and actual retained shutdown preceded
+cmt20261205_031655's release of the distinct second distribution/1.3.0 guest.
+Both distribution cells passed real initial/reapply, actual independently
+pinned checkout, native activation/profile and fixture-based provenance.
+The source/default resource was subsequently verified under cmt20261205_033451.
+Its original native initial/reapply and five T5 applications now have the actual
+completed proofs above. Source activation/profile absence is accurately scoped
+by cmt20261205_040803. The original local evaluator1 and bounded frozen-copy
+evaluation0 under cmt20261205_041004 remain separately recorded; no guest work
+was repeated. The final fresh source/1.3.0 release cmt20261205_042621 and
+actual frozen inputs subsequently permitted only its original initial/reapply.
+Those two applications completed0 with all native completion/identity/reuse
+proofs above and saved-evidence evaluation0. T4 is Passed for all four original
+cells; T5 remains Passed. All thirteen direct EPICS applications are consumed.
+All source workers are completed/inactive, original records and exact correct
+role are retained, and guest work is finished. Root owns the original-requester
+finished notices and verified retained normal shutdowns; the Implementer
+performed no VM lifecycle action. Producer landing, cloud-owned native T6 and
+P013/P014/final independent closure acceptance remain required. This P012 status
+record releases no further direct application, retry, guest, key change,
+controller repeat, native bake or Git operation.
 
 #### M4 - Resolve final-record coverage after normal shutdown
 
@@ -1787,14 +2174,16 @@ records the actual consumer installation and reapply results on clean guests.
 
 Origin: 6bf1b9d / G4
 GitHub Issue: none
-Status: Open
+Status: Complete
 
 ##### Summary
 
-The observed cloud-provision parser rejects an expanded `app_epics` record and
-the source repository identity. Its bake also reads the current role-default
-file directly. D12 requires these consumers to change together with the M3
-producer rather than introduce a separate provenance system.
+The compatible cloud-provision consumer now accepts the agreed old/new EPICS
+record forms and both retained-repository layouts and uses the actual shared
+selector query. The accepted five-file change landed at
+cd9da3fa945d24da1d9aa779956f8794bb64204c, consuming ansible preparation
+dcf131efb332125fd421943e34689df27d35f642. D12's coordinated consumer boundary
+is complete before expanded producer activation.
 
 Responsible party: the cloud-provision owning session, acting under its own
 owner's authorization.
@@ -1808,17 +2197,25 @@ Affected work: M3 expanded provenance and shared-selector implementation.
 
 ##### Verification Results
 
-Open. The source audit at cloud-provision
-`0a2e070e3695be7899fa851dd8cacd3157ea91dc` establishes the incompatible current
-contract; it is not an executed failure. The r1 response's Q1-Q6 are answered by
-M3-joint-r2, and both peers verified the same contract digest as a proposal for
-owner review. No consumer implementation result or landed compatible commit
-has been supplied for this gate; planning agreement does not complete it.
+Complete on 2026-12-04. The full actual landing record at
+`cloud-provision/work/m3-cloud-consumer-landing-20261204.md` identifies consumer
+cd9da3fa945d24da1d9aa779956f8794bb64204c and the consumed preparation commit.
+The retained corrected suite records native 0, 224/224 assertions, actual
+query/validator coverage and explicit stand-in limits; the original failure is
+preserved. Direct reader report rev20261204_230235 accepts R1-R3 with zero
+findings. Before auth20261204_231317, the Facilitator independently observed
+that exact consumer on GitHub master through a native read-only API call and
+matched all five actual immutable Git blobs to the accepted source hashes.
+This is compatible-consumer evidence and landing verification, not a producer
+installation or native T6 result.
 
 ##### Closure Evidence
 
-Not complete. A message delivery, peer planning agreement, plan or successful
-producer-only check does not complete this external consumer handoff.
+Complete on 2026-12-04 under D12/D13 and auth20261204_231317. The actual consumer
+landing, independently matching immutable bytes and accepted compatibility
+evidence satisfy the G4 criteria. The session README indexes the authorization
+and reader report; the cloud owner retains its own source and Git authority.
+M3 producer verification, producer landing and native T6 remain separate.
 
 ## Backlog
 

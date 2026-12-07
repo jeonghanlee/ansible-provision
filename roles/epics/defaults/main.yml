@@ -8,9 +8,7 @@ path_epics_local: "/opt/epics"
 # via setgid so any member can deploy the distribution.
 epics_install_group: ""
 
-# EPICS-env-distribution version selectors (epics_os_dir set per vacuum
-# in group_vars).
-epics_env_version:  "1.5.0"
+# EPICS Base selection; the epics_release dependency owns env selection.
 epics_base_version: "7.0.10"
 
 # EPICS distribution clone mode. Default "minimal" suits a single-OS host or an

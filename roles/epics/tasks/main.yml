@@ -67,8 +67,18 @@
     else
       sudo -u "${owner}" git -C "${local}" sparse-checkout set "${tree}"
     fi
-    /usr/local/sbin/record-iocrunner-source app_epics "${repo}" "${local}"
     test -d "${local}/${tag}"
+  changed_when: false
+
+- name: Record the selected EPICS distribution or report unavailable provenance
+  ansible.builtin.raw: |
+    set -e
+    if [ -e /etc/iocrunner-bake.manifest ] || [ -L /etc/iocrunner-bake.manifest ]; then
+      /usr/local/sbin/record-iocrunner-source app_epics {{ repo_epics | quote }} {{ path_epics_local | quote }} {{ epics_env_version | quote }}
+      printf '%s\n' "EPICS_PROVENANCE_RECORDED: distribution"
+    else
+      printf '%s\n' "EPICS_PROVENANCE_UNAVAILABLE: bake manifest absent; distribution checkout succeeded"
+    fi
   changed_when: false
 
 - name: Deploy EPICS environment activation script
