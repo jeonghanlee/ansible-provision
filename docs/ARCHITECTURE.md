@@ -298,7 +298,7 @@ The `epics` role clones a pre-built binary distribution (no compilation):
 git clone --depth 1 EPICS-env-distribution -> path_epics_local
   |
   `-- deploy /etc/profile.d/epics-env.sh
-        source setEpicsEnv.bash (version + OS specific path)
+        source setEpicsEnv.bash when the login shell is Bash (version + OS specific path)
 ```
 
 EPICS path resolution:
