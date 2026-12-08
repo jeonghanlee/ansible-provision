@@ -41,6 +41,7 @@ common_pkg_core:
   - vim
   - tmux
   - lsof
+  - jq
   - tree
   - sysstat
   - acl
