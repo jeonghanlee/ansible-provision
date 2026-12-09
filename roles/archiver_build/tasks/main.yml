@@ -358,6 +358,7 @@
     stamp=/var/tmp/archiver-build.config
     unit=archiver-build.service
     force="{{ archiver_force_reinstall | bool | lower }}"
+    adopt="{{ archiver_adopt_installed | bool | lower }}"
     want_stamp="{{ archiver_config_stamp }}"
 
     # Will this run build at all? A forced reinstall always does, and so does an
@@ -541,8 +542,10 @@
       for instance in mgmt engine etl retrieval; do
         pgrep -f "catalina.base=${install_root}/${instance}" >/dev/null 2>&1 || missing="${missing} ${instance}"
       done
+      live=no
       if [ -z "${missing}" ] && systemctl is-active --quiet epicsarchiverap-maven.service; then
         echo "ARCHIVER_BUILD_SKIPPED: already installed, all four instances live"
+        live=yes
       else
         systemctl restart epicsarchiverap-maven.service
         echo "ARCHIVER_BUILD_REPAIRED: restarted the installed appliance; instances missing:${missing}"
@@ -551,10 +554,37 @@
       # appliance because a variable moved is the owner decision, taken with
       # archiver_force_reinstall. An install predating the stamp leaves no basis
       # to compare, which is reported as unknown rather than as drift.
-      if [ ! -f "${stamp}" ]; then
+      # archiver_adopt_installed is the other owner decision: it accepts an
+      # appliance upgraded outside this role by rewriting the stamp, after the
+      # installed source commit has been checked against archiver_maven_src_tag.
+      current=""
+      if [ -f "${stamp}" ]; then current=$(cat "${stamp}"); fi
+      if [ -f "${stamp}" ] && [ "${current}" = "${want_stamp}" ]; then
+        :
+      elif [ "${adopt}" = "true" ]; then
+        version_file="${install_root}/mgmt/webapps/mgmt/ui/comm/version.txt"
+        installed_src=$(head -n 1 "${version_file}" 2>/dev/null | sed -n 's/^Archiver Appliance Version \([0-9a-f]\{8\}\).*$/\1/p' || true)
+        want_src=$(printf '%.8s' "{{ archiver_maven_src_tag }}" | tr 'A-F' 'a-f')
+        reason=""
+        if [ "${live}" != yes ]; then
+          reason="the four instances were not all live before this run"
+        elif [ "${want_src}" = "${want_src#????????}" ]; then
+          reason="archiver_maven_src_tag has fewer than eight characters (${want_src}), so it cannot be compared"
+        elif [ -z "${installed_src}" ]; then
+          reason="no installed source commit could be read from ${version_file}"
+        elif [ "${installed_src}" != "${want_src}" ]; then
+          reason="installed source commit ${installed_src} differs from archiver_maven_src_tag ${want_src}"
+        fi
+        if [ -n "${reason}" ]; then
+          echo "ARCHIVER_BUILD_DRIFT: adoption refused, ${reason}; installed with [${current:-none}] but this run wants [${want_stamp}]"
+        else
+          printf '%s\n' "${want_stamp}" > "${stamp}"
+          echo "ARCHIVER_BUILD_ADOPTED: source commit ${installed_src} verified; stamp rewritten from [${current:-none}] to [${want_stamp}]"
+        fi
+      elif [ ! -f "${stamp}" ]; then
         echo "ARCHIVER_BUILD_STAMP_UNKNOWN: installed before the config stamp existed; drift cannot be judged"
-      elif [ "$(cat "${stamp}")" != "${want_stamp}" ]; then
-        echo "ARCHIVER_BUILD_DRIFT: installed with [$(cat "${stamp}")] but this run wants [${want_stamp}]"
+      else
+        echo "ARCHIVER_BUILD_DRIFT: installed with [${current}] but this run wants [${want_stamp}]"
       fi
       exit 0
     fi
@@ -579,12 +609,13 @@
   register: archiver_build_launch
   changed_when: >-
     'ARCHIVER_BUILD_STARTED' in archiver_build_launch.stdout or
-    'ARCHIVER_BUILD_REPAIRED' in archiver_build_launch.stdout
+    'ARCHIVER_BUILD_REPAIRED' in archiver_build_launch.stdout or
+    'ARCHIVER_BUILD_ADOPTED' in archiver_build_launch.stdout
 
 - name: Stop on configuration drift against the installed appliance
   ansible.builtin.raw: |
-    printf '%s\n' "The installed appliance was configured with a different knob set than this run wants." >&2
-    printf '%s\n' "Nothing was changed. Re-run with -e archiver_force_reinstall=true to rebuild and reinstall." >&2
+    printf '%s\n' "The installed appliance does not match what this run wants; the reason follows." >&2
+    printf '%s\n' "Nothing was changed. Re-run with -e archiver_force_reinstall=true to rebuild and reinstall; that stops the running appliance first." >&2
     printf '%s\n' "{{ archiver_build_launch.stdout | regex_search('ARCHIVER_BUILD_DRIFT.*') }}" >&2
     exit 1
   when: "'ARCHIVER_BUILD_DRIFT' in (archiver_build_launch.stdout | default(''))"

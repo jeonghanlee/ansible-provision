@@ -409,6 +409,20 @@ rebuilding. To rebuild, add `-e archiver_force_reinstall=true` to
 An installed appliance whose four instances are not all running is repaired with
 a service restart.
 
+An appliance upgraded outside the operator, for example with the
+epicsarchiverap-env upgrade procedure, leaves the recorded knob set behind, so
+the next apply reports drift. `-e archiver_adopt_installed=true` accepts the
+upgrade for one run: when the four instances are live and the source commit in
+`mgmt/webapps/mgmt/ui/comm/version.txt` of the install equals the first eight
+characters of `archiver_maven_src_tag`, the operator rewrites the record to the
+current knob set. The launch task reports `changed`, and `-v` shows
+`ARCHIVER_BUILD_ADOPTED`. Nothing is built, stopped or restarted. Only the
+source commit is verified; the other knobs are taken on the owner's word that
+the installed appliance matches them. A tag of fewer than eight characters, a
+different commit or a missing instance refuses the adoption and reports drift.
+The option stays false afterwards: while it is true, a later change of another
+knob is adopted instead of reported.
+
 The store policy of each tier is set with `archiver_store_sts_granularity`,
 `archiver_store_sts_hold`, `archiver_store_mts_granularity`,
 `archiver_store_mts_hold` and `archiver_store_lts_granularity`, which need

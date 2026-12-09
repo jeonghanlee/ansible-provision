@@ -143,6 +143,24 @@ archiver_store_lts_granularity: ""
 # sets this true for the one run meant to apply it.
 archiver_force_reinstall: false
 
+# Explicit opt-in to accept an appliance that was upgraded outside this role,
+# for example with the epicsarchiverap-env upgrade procedure. The role never
+# rewrites the install stamp for such an upgrade, so the next run would report
+# drift. With this true, an installed host whose four instances are live and
+# whose installed source commit (first eight characters of the version file of
+# the mgmt web application) equals the first eight characters of
+# archiver_maven_src_tag has its stamp rewritten to the current
+# archiver_config_stamp, which also restores a stamp that was aged out of
+# /var/tmp. Nothing is built, stopped or restarted. Only the source commit is
+# verified; the other knobs in the stamp (heap, storage, account, store chain,
+# archiver_env_ref and so on) are taken on the owner's word that the installed
+# appliance matches them. A source commit that has fewer than eight characters,
+# is not hexadecimal, or differs from the installed one refuses the adoption and
+# reports drift. Set this true for the one run that adopts the upgrade and leave
+# it false afterwards: while it stays true, a later change to any other knob is
+# adopted too, so it is never reported as drift and never applied.
+archiver_adopt_installed: false
+
 # The knob set an install was configured with. The build records this line
 # beside its sentinel, and a later run compares the two to detect that the
 # desired configuration has moved away from what is installed. List every knob
