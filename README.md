@@ -406,6 +406,14 @@ records the knob set at install time, and a later re-apply that wants a
 different set is refused with the difference named, stopping the run instead of
 rebuilding. To rebuild, add `-e archiver_force_reinstall=true` to
 `ANSIBLE_OPTS`, for example `ANSIBLE_OPTS='-e archiver_force_reinstall=true'`.
+The rebuild stops the appliance and reruns the epicsarchiverap-env install over
+the same install tree, which replaces files in place and keeps no copy of the
+old ones. Treat a hand edit inside the install tree as lost, except in the
+installed `config.d` directory, which is not touched. The stores and the SQLite
+file live under `archiver_storage_top`, outside the install tree, and are kept.
+If the old state may be needed, back up the install tree, the generated
+`CONFIG_SITE.local` in `path_archiver_env_src` (`/opt/epicsarchiverap-env-src`
+by default) and the database before the rebuild.
 An installed appliance whose four instances are not all running is repaired with
 a service restart.
 
