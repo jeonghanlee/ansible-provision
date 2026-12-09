@@ -482,6 +482,7 @@ host that lacks `/etc/maven-proxy-settings.xml`.
 | --- | --- | --- |
 | `archiver_server_sqlite.rocky8` | `playbooks/species/archiver_server_sqlite.yml` | Check prerequisites and apply the SQLite assembly |
 | `check-general-server-contract` | `tests/check-general-server-contract.bash` | Check local Make, inventory, syntax, assembly, and read-only guard behavior |
+| `check-archiver-adopt` | `tests/check-archiver-adopt.bash` | Run the `archiver_adopt_installed` branches of the `archiver_build` launch task with stubbed `pgrep` and `systemctl` |
 
 In the site runtime inventory, put the same existing host in `rocky8` and
 `archiver_server_sqlite`. `inventory/lab.ini` makes `rocky8` a child of `vacua`;
