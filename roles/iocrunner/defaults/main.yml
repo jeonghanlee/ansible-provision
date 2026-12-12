@@ -8,7 +8,7 @@ repo_ioc_runner: "https://github.com/jeonghanlee/epics-ioc-runner"
 # Empty selects the repository default branch on a fresh host, leaves an
 # existing checkout alone, and is rejected on a host already pinned by an
 # earlier selector.
-ioc_runner_version: "1.4.2"
+ioc_runner_version: "1.5.0"
 ioc_runner_force_setup: false
 
 # Source root derived from the first IOC engineer (identity invariant).
