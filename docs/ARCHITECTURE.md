@@ -203,10 +203,11 @@ pattern (a single `ansible.builtin.raw` block; there is no
 ansible-level block/always structure):
 
 ```
-existence guard: skip when the installed binary is present
-  │
-  └── raw shell:
-        git clone → make targets → install → rm -rf src/
+raw shell (root):
+  mktemp -d build workspace (EXIT trap removes it on success or failure)
+    │
+    └── git clone → checkout requested ref when set → make targets → install
+          installed binary confirmed with test -x
 ```
 
 ### EPICS Release Query

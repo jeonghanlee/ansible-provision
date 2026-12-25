@@ -4,16 +4,21 @@
   ansible.builtin.raw: |
     set -e
     repo="{{ repo_conserver }}"
-    src="{{ path_conserver_src }}"
+    workspace="$(mktemp -d /tmp/conserver-build.XXXXXX)"
+    trap 'rm -rf -- "${workspace}"' EXIT
+    trap 'exit 1' HUP INT TERM
+    src="${workspace}/conserver-env"
     conserver_bin="{{ path_conserver_bin }}"
     console_bin="{{ path_console_bin }}"
     ref="{{ conserver_version }}"
-    rm -rf "${src}"
     git clone "${repo}" "${src}"
     if [ -n "${ref}" ]; then git -C "${src}" checkout "${ref}"; fi
     /usr/local/sbin/record-iocrunner-source app_conserver "${repo}" "${src}"
-    cd "${src}" && make init && make conf && make build && make install
-    rm -rf "${src}"
+    cd "${src}"
+    make init
+    make conf
+    make build
+    make install
     test -x "${conserver_bin}"
     test -x "${console_bin}"
   changed_when: false

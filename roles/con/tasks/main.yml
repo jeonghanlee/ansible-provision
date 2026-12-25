@@ -4,14 +4,17 @@
   ansible.builtin.raw: |
     set -e
     repo="{{ repo_con }}"
-    src="{{ path_con_src }}"
+    workspace="$(mktemp -d /tmp/con-build.XXXXXX)"
+    trap 'rm -rf -- "${workspace}"' EXIT
+    trap 'exit 1' HUP INT TERM
+    src="${workspace}/con"
     bin="{{ path_con_bin }}"
     ref="{{ con_version }}"
-    rm -rf "${src}"
     git clone "${repo}" "${src}"
     if [ -n "${ref}" ]; then git -C "${src}" checkout "${ref}"; fi
     /usr/local/sbin/record-iocrunner-source app_con "${repo}" "${src}"
-    cd "${src}" && make && make install DESTDIR=/usr/local
-    rm -rf "${src}"
+    cd "${src}"
+    make
+    make install DESTDIR=/usr/local
     test -x "${bin}"
   changed_when: false

@@ -4,14 +4,19 @@
   ansible.builtin.raw: |
     set -e
     repo="{{ repo_procserv }}"
-    src="{{ path_procserv_src }}"
+    workspace="$(mktemp -d /tmp/procserv-build.XXXXXX)"
+    trap 'rm -rf -- "${workspace}"' EXIT
+    trap 'exit 1' HUP INT TERM
+    src="${workspace}/procServ-env"
     bin="{{ path_procserv_bin }}"
     ref="{{ procserv_version }}"
-    rm -rf "${src}"
     git clone "${repo}" "${src}"
     if [ -n "${ref}" ]; then git -C "${src}" checkout "${ref}"; fi
     /usr/local/sbin/record-iocrunner-source app_procserv "${repo}" "${src}"
-    cd "${src}" && make init && make conf && make build && make install
-    rm -rf "${src}"
+    cd "${src}"
+    make init
+    make conf
+    make build
+    make install
     test -x "${bin}"
   changed_when: false
