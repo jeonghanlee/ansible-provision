@@ -49,11 +49,15 @@
 
 - name: Create user NFS simulation symlink
   ansible.builtin.raw: |
+    set -e
     target="{{ nfs_sim_mount_dir }}"
     link="{{ nfs_sim_user_symlink }}"
+    if [ -e "$link" ] && [ ! -L "$link" ]; then
+      printf 'error: not a symlink, left untouched: %s\n' "$link" >&2
+      exit 1
+    fi
     if [ ! -L "$link" ] || [ "$(readlink "$link")" != "$target" ]; then
-      rm -rf "$link"
-      ln -s "$target" "$link"
+      ln -sfn "$target" "$link"
       chown -h {{ nfs_sim_user }}:{{ nfs_sim_group }} "$link"
     fi
   changed_when: false
