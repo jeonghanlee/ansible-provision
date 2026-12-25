@@ -395,6 +395,11 @@ ioc-runner CLI install
 mkdir /opt/epics-iocs (2775, root:ioc, default ACL g:ioc:rwx)
 mkdir /opt/epics-pvinfo{,/env,/names} (2775, root:ioc, default ACL g:ioc:rwx)
 usermod -aG ioc {{ epics_ioc_engineers }}
+
+gpasswd -d {{ epics_ioc_engineers_removed }} ioc
+  (only when the removed list is nonempty; an entry in both lists stops
+   the run; a member that is neither listed nor removed is reported and kept;
+   a process started before the removal keeps the group until it ends)
 ```
 
 ### NFS root_squash Simulation
@@ -495,6 +500,7 @@ group_vars or carry its own complete group_vars tree.
 | `ntp_servers` | Ansible / group_vars/all.yml |
 | `epics_ioc_engineers` | Ansible / group_vars/all.yml |
 | `path_ioc_runner_root` | Ansible / group_vars/all.yml (derived from `epics_ioc_engineers[0]`) |
+| `epics_ioc_engineers_removed` | Ansible / `roles/iocrunner/defaults/main.yml` (empty default changes nothing; a name here is taken out of the ioc group, and a name in both this and `epics_ioc_engineers` stops the run) |
 | `nfs_sim_user` / `nfs_sim_group` / `nfs_sim_namespace` | Ansible / roles/nfs_sim/defaults (override via inventory vars) |
 | `epics_env_version` / `epics_env_tag` | Ansible / shared `roles/epics_release/defaults/main.yml`; canonical input with legacy fallback, consumed by both parent dependencies and the query |
 | `epics_base_version` | Ansible / `roles/epics/defaults/main.yml` |

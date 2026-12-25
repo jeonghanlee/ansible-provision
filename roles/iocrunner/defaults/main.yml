@@ -15,3 +15,5 @@ ioc_runner_force_setup: false
 path_ioc_runner_root: "/home/{{ epics_ioc_engineers[0] }}/gitsrc"
 path_ioc_runner_src:  "{{ path_ioc_runner_root }}/epics-ioc-runner"
 path_ioc_runner_bin:  "/usr/local/bin/ioc-runner"
+
+epics_ioc_engineers_removed: []

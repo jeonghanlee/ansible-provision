@@ -1,5 +1,14 @@
 ---
 # roles/iocrunner/tasks/main.yml
+- name: Refuse an engineer who is both listed and removed
+  ansible.builtin.assert:
+    that:
+      - epics_ioc_engineers | intersect(epics_ioc_engineers_removed) | length == 0
+    fail_msg: >-
+      In both epics_ioc_engineers and epics_ioc_engineers_removed:
+      {{ epics_ioc_engineers | intersect(epics_ioc_engineers_removed) | join(', ') }}
+    quiet: true
+
 - name: Deploy epics-ioc-runner infrastructure
   ansible.builtin.raw: |
     set -e
@@ -95,3 +104,38 @@
     "${bin}" list -vv
     "${bin}" inspect -h
   changed_when: false
+
+- name: Read the ioc group members
+  ansible.builtin.raw: |
+    getent group ioc | cut -d: -f4
+  register: iocrunner_members
+  changed_when: false
+  check_mode: false
+  when: epics_ioc_engineers_removed | length > 0
+
+- name: Report ioc group members that are not listed engineers
+  ansible.builtin.debug:
+    msg:
+      - "To remove: {{ members | intersect(epics_ioc_engineers_removed) | join(', ') }}"
+      - "Not listed, kept: {{ members | difference(epics_ioc_engineers + epics_ioc_engineers_removed) | join(', ') }}"
+  vars:
+    members: "{{ (iocrunner_members.stdout | trim).split(',') | select | list }}"
+  when: epics_ioc_engineers_removed | length > 0
+
+- name: Take the removed engineers out of the ioc group
+  ansible.builtin.raw: |
+    set -e
+    state=unchanged
+    for u in {{ epics_ioc_engineers_removed | join(' ') }}; do
+      case ",$(getent group ioc | cut -d: -f4)," in
+        *",${u},"*) gpasswd -d "${u}" ioc >/dev/null; state=changed ;;
+      esac
+      if id -nG "${u}" 2>/dev/null | tr ' ' '\n' | grep -qx ioc; then
+        printf 'error: still in the ioc group: %s\n' "${u}" >&2
+        exit 1
+      fi
+    done
+    printf '%s\n' "${state}"
+  register: iocrunner_removed
+  changed_when: "iocrunner_removed.stdout | default('') | trim == 'changed'"
+  when: epics_ioc_engineers_removed | length > 0
