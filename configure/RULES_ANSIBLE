@@ -2,7 +2,7 @@
 
 .PHONY: help help.detail ping check-inventory-source \
 	check-runtime-inventory-contract check-general-server-contract \
-	check-archiver-adopt
+	check-archiver-adopt check-role-host-changes
 
 ##@ Help
 
@@ -81,6 +81,9 @@ check-general-server-contract: ## Verify general-server selection and read-only 
 
 check-archiver-adopt: ## Verify archiver_adopt_installed branches of the archiver_build launch task
 	$(QUIET) bash $(TOP)/tests/check-archiver-adopt.bash
+
+check-role-host-changes: ## Verify build workspace, symlink and ioc group behavior in containers
+	$(QUIET) bash $(TOP)/tests/check-role-host-changes.bash
 
 $(foreach sp,$(SPECIES_PLAYBOOKS),$(eval $(call playbook_targets,$(sp),$(PLAYBOOK_DIR)/species/$(sp).yml)))
 $(foreach op,$(OPERATOR_PLAYBOOKS),$(eval $(call playbook_targets,op.$(op),$(PLAYBOOK_DIR)/operators/$(op).yml)))
