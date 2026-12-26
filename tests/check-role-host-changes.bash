@@ -9,10 +9,10 @@
 #   - The ioc group cases start at the member read, except the both-lists and
 #     check-mode cases, which run the whole operator. The ioc-runner deployment
 #     task is not covered.
-#   - Build cases that observe the workspace or force a failure use a local
-#     Git repository with a fixture Makefile.
+#   - Build cases that observe the workspace or force a failure, and all kept
+#     source cases, use local Git repositories with fixture Makefiles.
 #
-# Usage: check-role-host-changes.bash [--mutations]
+# Usage: check-role-host-changes.bash [--mutations [id...]]
 #
 # Single-quoted expressions are expanded later, by eval or inside a container.
 # shellcheck disable=SC2016
@@ -32,11 +32,17 @@ declare -gr TARGET="/home/nfs/simulation/vmadmin/gitsrc"
 
 # Mutation id, file, search text, replacement, expected failing checks.
 declare -gar MUTATIONS=(
-    'chain|roles/con/tasks/main.yml|    make\n    make install DESTDIR=/usr/local|    make && make install DESTDIR=/usr/local|B4'
-    'fixed-path|roles/con/tasks/main.yml|    src="${workspace}/con"|    src="/tmp/con"; rm -rf "${src}"|B1 B2'
+    'ignored-step|roles/common/files/source-build.bash|as_owner make\n    else|as_owner make \|\| true\n    else|B4'
+    'fixed-path|roles/common/files/source-build.bash|src="${workspace}/${SRC_NAME}"|src="/tmp/${APP}"; rm -rf "${src}"|B1 B2'
     'link-guard|roles/nfs_sim/tasks/main.yml|    if [ -e "$link" ] && [ ! -L "$link" ]; then|    if false; then|N4'
     'both-lists|roles/iocrunner/tasks/main.yml|intersect(epics_ioc_engineers_removed) \| length == 0|intersect(epics_ioc_engineers_removed) \| length >= 0|G4'
-    'no-install|roles/conserver/tasks/main.yml|    make install\n    test -x "${conserver_bin}"\n    test -x "${console_bin}"|    true|B3'
+    'no-install|roles/procserv/tasks/main.yml|INSTALL_ARGS="install" /bin/bash|INSTALL_ARGS="--version" /bin/bash|B3'
+    'root-build|roles/common/files/source-build.bash|as_owner make "${target}"|make "${target}"|K1'
+    'no-chown|roles/common/files/source-build.bash|chown -R -h -- "${owner}:" "${src}"|true|K2'
+    'init-again|roles/common/files/source-build.bash|[[ "${target}" == init ]] \|\| kept_targets|kept_targets|K3'
+    'old-upstream|roles/common/files/source-build.bash|\|\| die "fetched for another version|\|\| true "fetched for another version|K4'
+    'open-path|roles/common/files/source-build.bash|    require_private_chain "${anchor}"|    true|K5'
+    'any-origin|roles/common/files/source-build.bash|\|\| die "source path holds another repository|\|\| true "source path holds another repository|K7'
     'no-link|roles/nfs_sim/tasks/main.yml|      ln -sfn "$target" "$link"\n      chown -h {{ nfs_sim_user }}:{{ nfs_sim_group }} "$link"|      true|N1 N2 N3'
     'relink|roles/nfs_sim/tasks/main.yml|if [ ! -L "$link" ] \|\| [ "$(readlink "$link")" != "$target" ]; then|if true; then|N2'
     'keep-wrong|roles/nfs_sim/tasks/main.yml| \|\| [ "$(readlink "$link")" != "$target" ]; then|; then|N3'
@@ -127,6 +133,10 @@ function prepare_host {
         && useradd -m -g ioc dora && mkdir -p ${TARGET}"
     make_repo "${host}" observe 'all:\n\t@{ pwd; stat -c "%U %a" ..; } > /srv/observed\ninstall:\n\t@install -m 0755 /bin/true ${DESTDIR}/bin/con\n'
     make_repo "${host}" broken 'all:\n\t@false\ninstall:\n\t@true\n'
+    make_repo "${host}" plain 'all:\n\t@true\ninstall:\n\t@install -m 0755 /bin/true ${DESTDIR}/bin/con\n'
+    make_repo "${host}" upstream 'init:\n\t@mkdir -p conserver-src && echo fetched > conserver-src/file\nconf:\n\t@true\nbuild:\n\t@id -un > built-by\ninstall:\n\t@id -un > /srv/installed-by && touch installed\n\t@install -m 0755 /bin/true /usr/local/sbin/conserver\n\t@install -m 0755 /bin/true /usr/local/bin/console\n'
+    in_host "${host}" 'for r in plain upstream; do git config --system --add safe.directory /srv/$r; \
+        git config --system --add safe.directory /srv/$r/.git; done'
     play "${host}" provenance
     succeeded || die "provenance setup failed on ${host}"
 }
@@ -148,6 +158,50 @@ function build_cases {
     play "${host}" con -e repo_con=file:///srv/broken
     check B4 "failed make step fails the task and leaves no workspace" "${host}" eval \
         '[[ '"${PLAY_RC}"' -ne 0 ]] && in_host '"${host}"' "! ls -d /tmp/con-build.* >/dev/null 2>&1"'
+}
+
+function new_version {
+    local host="$1" name="$2"
+    in_host "${host}" "cd /srv/${name} && echo next > VERSION && git add VERSION \
+        && git -c user.email=t@example.org -c user.name=test commit -qm next && git tag v2"
+}
+
+function kept_cases {
+    local host="$1"
+    local src=/home/alice/gitsrc/conserver
+    local con_src=/home/alice/gitsrc/con
+    local -a kept=(-e "path_conserver_src=${src}" -e repo_conserver=file:///srv/upstream)
+    local -a kept_con=(-e "path_con_src=${con_src}" -e repo_con=file:///srv/plain)
+
+    play "${host}" conserver "${kept[@]}"
+    check K1 "kept source is built by its owner and installed by root" "${host}" eval \
+        'succeeded && in_host '"${host}"' "grep -qx alice ${src}/built-by && grep -qx root /srv/installed-by"'
+    check K2 "kept source belongs to its owner after the run" "${host}" in_host "${host}" \
+        "test -d ${src}/.git && test -z \"\$(find ${src} ! -user alice)\""
+    in_host "${host}" "echo edited > ${src}/conserver-src/file"
+    play "${host}" conserver "${kept[@]}"
+    check K3 "second run keeps the edit in the fetched upstream source" "${host}" eval \
+        'succeeded && in_host '"${host}"' "grep -qx edited ${src}/conserver-src/file"'
+    in_host "${host}" "echo edited-before-version > ${src}/conserver-src/file"
+    new_version "${host}" upstream
+    play "${host}" conserver "${kept[@]}" -e conserver_version=v2
+    check K4 "changed repository version stops before an old upstream build" "${host}" eval \
+        'refused_with "fetched for another version" && in_host '"${host}"' "grep -qx edited-before-version ${src}/conserver-src/file"'
+    play "${host}" conserver -e path_conserver_src=/tmp/src/conserver -e repo_conserver=file:///srv/upstream
+    check K5 "path under a world-writable directory is refused" "${host}" eval \
+        'refused_with "writable by everyone" && in_host '"${host}"' "test ! -e /tmp/src"'
+    in_host "${host}" "mkdir -p /home/alice/other && echo data > /home/alice/other/file && chown -R alice /home/alice/other"
+    play "${host}" conserver -e path_conserver_src=/home/alice/other -e repo_conserver=file:///srv/upstream
+    check K6 "directory that is not a checkout is left untouched" "${host}" eval \
+        'refused_with "not a Git checkout" && in_host '"${host}"' "grep -qx data /home/alice/other/file"'
+    play "${host}" con "${kept_con[@]}"
+    succeeded || die "kept con setup failed on ${host}"
+    play "${host}" conserver -e "path_conserver_src=${con_src}" -e repo_conserver=file:///srv/upstream
+    check K7 "checkout of another repository is refused" "${host}" refused_with "holds another repository"
+    new_version "${host}" plain
+    play "${host}" con "${kept_con[@]}" -e con_version=v2
+    check K8 "requested version is checked out in a kept source" "${host}" eval \
+        'succeeded && in_host '"${host}"' "grep -qx next ${con_src}/VERSION"'
 }
 
 function link_cases {
@@ -220,6 +274,7 @@ function run_checks {
         'apt-get update && apt-get install -y git make gcc g++ autoconf automake libtool libssl-dev libpam0g-dev sudo tree wget ca-certificates'
     for host in "${HOSTS[@]}"; do
         build_cases "${host}"
+        kept_cases "${host}"
         link_cases "${host}"
         group_cases "${host}"
     done
@@ -231,10 +286,18 @@ function run_checks {
 # only when the set of failing check ids equals the prediction.
 function run_mutations {
     local row id file old new expected copy out actual retained bad=0
+    local wanted known=" "
+    for row in "${MUTATIONS[@]}"; do
+        known+="${row%%|*} "
+    done
+    for wanted in "$@"; do
+        [[ "${known}" == *" ${wanted} "* ]] || die "unknown mutation id: ${wanted}"
+    done
     mkdir -p -- "${TOP}/work/tmp"
     for row in "${MUTATIONS[@]}"; do
         row="${row//\\|/$'\x01'}"
         IFS='|' read -r id file old new expected <<< "${row}"
+        [[ "$#" -eq 0 || " $* " == *" ${id} "* ]] || continue
         copy="$(mktemp -d "${TOP}/work/tmp/role-mutant-${id}.XXXXXX")"
         cp -a "${TOP}/ansible.cfg" "${TOP}/playbooks" "${TOP}/roles" "${TOP}/inventory" "${copy}/"
         OLD="${old//$'\x01'/|}" NEW="${new//$'\x01'/|}" perl -0pi -e '
@@ -260,6 +323,6 @@ function run_mutations {
 
 case "${1:-}" in
     "") run_checks ;;
-    --mutations) run_mutations ;;
+    --mutations) run_mutations "${@:2}" ;;
     *) die "unknown argument: $1" ;;
 esac

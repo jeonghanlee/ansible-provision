@@ -2,6 +2,9 @@
 # roles/conserver/defaults/main.yml
 repo_conserver:     "https://github.com/jeonghanlee/conserver-env"
 conserver_version:  ""
-path_conserver_src: "/tmp/conserver-env"
+# Empty builds in a temporary directory. A path keeps the source there, built
+# by the owner of that path, or of its nearest existing parent when it does not
+# exist yet, and installed by root, so that owner is trusted with root.
+path_conserver_src: ""
 path_conserver_bin: "/usr/local/sbin/conserver"
 path_console_bin:   "/usr/local/bin/console"

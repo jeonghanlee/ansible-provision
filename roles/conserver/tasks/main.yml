@@ -3,22 +3,11 @@
 - name: Build and install conserver at the requested version
   ansible.builtin.raw: |
     set -e
-    repo="{{ repo_conserver }}"
-    workspace="$(mktemp -d /tmp/conserver-build.XXXXXX)"
-    trap 'rm -rf -- "${workspace}"' EXIT
-    trap 'exit 1' HUP INT TERM
-    src="${workspace}/conserver-env"
-    conserver_bin="{{ path_conserver_bin }}"
-    console_bin="{{ path_console_bin }}"
-    ref="{{ conserver_version }}"
-    git clone "${repo}" "${src}"
-    if [ -n "${ref}" ]; then git -C "${src}" checkout "${ref}"; fi
-    /usr/local/sbin/record-iocrunner-source app_conserver "${repo}" "${src}"
-    cd "${src}"
-    make init
-    make conf
-    make build
-    make install
-    test -x "${conserver_bin}"
-    test -x "${console_bin}"
+    env APP=conserver REPO="{{ repo_conserver }}" REF="{{ conserver_version }}" \
+      SRC_PATH="{{ path_conserver_src }}" INIT_DIR=conserver-src SRC_NAME=conserver-env \
+      BUILD_TARGETS="init conf build" INSTALL_ARGS="install" /bin/bash -s << 'SOURCE_BUILD_EOF'
+    {{ lookup('ansible.builtin.file', role_path + '/../common/files/source-build.bash') }}
+    SOURCE_BUILD_EOF
+    test -x "{{ path_conserver_bin }}"
+    test -x "{{ path_console_bin }}"
   changed_when: false

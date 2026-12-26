@@ -3,20 +3,10 @@
 - name: Build and install procServ at the requested version
   ansible.builtin.raw: |
     set -e
-    repo="{{ repo_procserv }}"
-    workspace="$(mktemp -d /tmp/procserv-build.XXXXXX)"
-    trap 'rm -rf -- "${workspace}"' EXIT
-    trap 'exit 1' HUP INT TERM
-    src="${workspace}/procServ-env"
-    bin="{{ path_procserv_bin }}"
-    ref="{{ procserv_version }}"
-    git clone "${repo}" "${src}"
-    if [ -n "${ref}" ]; then git -C "${src}" checkout "${ref}"; fi
-    /usr/local/sbin/record-iocrunner-source app_procserv "${repo}" "${src}"
-    cd "${src}"
-    make init
-    make conf
-    make build
-    make install
-    test -x "${bin}"
+    env APP=procserv REPO="{{ repo_procserv }}" REF="{{ procserv_version }}" \
+      SRC_PATH="{{ path_procserv_src }}" INIT_DIR=procServ-src SRC_NAME=procServ-env \
+      BUILD_TARGETS="init conf build" INSTALL_ARGS="install" /bin/bash -s << 'SOURCE_BUILD_EOF'
+    {{ lookup('ansible.builtin.file', role_path + '/../common/files/source-build.bash') }}
+    SOURCE_BUILD_EOF
+    test -x "{{ path_procserv_bin }}"
   changed_when: false

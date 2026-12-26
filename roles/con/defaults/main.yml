@@ -2,5 +2,8 @@
 # roles/con/defaults/main.yml
 repo_con:     "https://github.com/jeonghanlee/con"
 con_version:  ""
-path_con_src: "/tmp/con"
+# Empty builds in a temporary directory. A path keeps the source there, built
+# by the owner of that path, or of its nearest existing parent when it does not
+# exist yet, and installed by root, so that owner is trusted with root.
+path_con_src: ""
 path_con_bin: "/usr/local/bin/con"

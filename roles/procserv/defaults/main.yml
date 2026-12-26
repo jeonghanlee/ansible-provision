@@ -2,5 +2,8 @@
 # roles/procserv/defaults/main.yml
 repo_procserv:     "https://github.com/jeonghanlee/procServ-env"
 procserv_version:  ""
-path_procserv_src: "/tmp/procServ-env"
+# Empty builds in a temporary directory. A path keeps the source there, built
+# by the owner of that path, or of its nearest existing parent when it does not
+# exist yet, and installed by root, so that owner is trusted with root.
+path_procserv_src: ""
 path_procserv_bin: "/usr/local/bin/procServ"

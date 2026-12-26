@@ -203,11 +203,20 @@ pattern (a single `ansible.builtin.raw` block; there is no
 ansible-level block/always structure):
 
 ```
-raw shell (root):
-  mktemp -d build workspace (EXIT trap removes it on success or failure)
-    │
-    └── git clone → checkout requested ref when set → make targets → install
-          installed binary confirmed with test -x
+raw shell (root) streams roles/common/files/source-build.bash:
+  path_<tool>_src empty
+    mktemp -d build workspace (EXIT trap removes it on success or failure)
+    git clone → checkout requested ref when set → make targets → install
+  path_<tool>_src set (the source stays there)
+    absent: the owner of the nearest existing parent directory clones it
+    present: ref set, the owner fetches and checks it out; ref empty, built as is
+    upstream source already fetched by make init is kept, with its edits;
+      after the repository version changes, the run stops until it is removed
+    the owner builds, root installs
+    the owner steps run through sudo, which may drop the caller's proxy
+      variables; a proxied host needs the proxy in system settings
+      (the proxy operator)
+  installed binary confirmed with test -x
 ```
 
 ### EPICS Release Query
@@ -505,6 +514,7 @@ group_vars or carry its own complete group_vars tree.
 | `epics_env_version` / `epics_env_tag` | Ansible / shared `roles/epics_release/defaults/main.yml`; canonical input with legacy fallback, consumed by both parent dependencies and the query |
 | `epics_base_version` | Ansible / `roles/epics/defaults/main.yml` |
 | `chrony_*` (`driftfile`, `makestep`, `rtcsync`, `logdir`, `minpoll`, `maxpoll`, `keyfile`, `leapsectz`, `ptp_kvm`) | Ansible / group_vars/all.yml (empty poll/keyfile/leapsectz omit the directive; `ptp_kvm` false stops adding the KVM PTP refclock and leaves its module and udev files in place) |
+| `path_con_src` / `path_procserv_src` / `path_conserver_src` | Ansible / group_vars or `-e` (default empty in the role defaults; empty builds in a temporary directory; a path keeps the source, and its owner is trusted with root; a path that others can write is refused) |
 | `con_version` / `procserv_version` / `conserver_version` / `ioc_runner_version` | Ansible / group_vars/all.yml (branch, tag, or commit; empty clones default HEAD) |
 | `repo_epics` / `epics_install_group` | Ansible / group_vars/all.yml (empty group leaves the install root owned by the IOC engineer) |
 | `epics_clone_mode` | Ansible / group_vars/all.yml (default `minimal` is a shallow single-OS checkout for a Docker or single-OS host; `full` on a production NFS server clones every OS tree under the pinned version) |

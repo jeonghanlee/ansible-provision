@@ -3,18 +3,10 @@
 - name: Build and install con at the requested version
   ansible.builtin.raw: |
     set -e
-    repo="{{ repo_con }}"
-    workspace="$(mktemp -d /tmp/con-build.XXXXXX)"
-    trap 'rm -rf -- "${workspace}"' EXIT
-    trap 'exit 1' HUP INT TERM
-    src="${workspace}/con"
-    bin="{{ path_con_bin }}"
-    ref="{{ con_version }}"
-    git clone "${repo}" "${src}"
-    if [ -n "${ref}" ]; then git -C "${src}" checkout "${ref}"; fi
-    /usr/local/sbin/record-iocrunner-source app_con "${repo}" "${src}"
-    cd "${src}"
-    make
-    make install DESTDIR=/usr/local
-    test -x "${bin}"
+    env APP=con REPO="{{ repo_con }}" REF="{{ con_version }}" \
+      SRC_PATH="{{ path_con_src }}" INIT_DIR="" SRC_NAME=con \
+      BUILD_TARGETS="" INSTALL_ARGS="install DESTDIR=/usr/local" /bin/bash -s << 'SOURCE_BUILD_EOF'
+    {{ lookup('ansible.builtin.file', role_path + '/../common/files/source-build.bash') }}
+    SOURCE_BUILD_EOF
+    test -x "{{ path_con_bin }}"
   changed_when: false
