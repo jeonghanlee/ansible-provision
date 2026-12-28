@@ -4,10 +4,11 @@
   ansible.builtin.raw: |
     set -e
     env APP=conserver REPO="{{ repo_conserver }}" REF="{{ conserver_version }}" \
-      SRC_PATH="{{ path_conserver_src }}" INIT_DIR=conserver-src SRC_NAME=conserver-env \
+      SRC_PATH="{{ path_conserver_src }}" INSTALLED="{{ path_conserver_bin }} {{ path_console_bin }}" INIT_DIR=conserver-src SRC_NAME=conserver-env \
       BUILD_TARGETS="init conf build" INSTALL_ARGS="install" /bin/bash -s << 'SOURCE_BUILD_EOF'
     {{ lookup('ansible.builtin.file', role_path + '/../common/files/source-build.bash') }}
     SOURCE_BUILD_EOF
     test -x "{{ path_conserver_bin }}"
     test -x "{{ path_console_bin }}"
-  changed_when: false
+  register: conserver_build
+  changed_when: "'SOURCE_BUILD_UNCHANGED' not in conserver_build.stdout | default('')"

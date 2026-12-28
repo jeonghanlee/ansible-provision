@@ -9,12 +9,18 @@
 #   INIT_DIR       directory that make init creates inside the checkout, or empty
 #   BUILD_TARGETS  make targets run in order; empty runs plain make
 #   INSTALL_ARGS   arguments of the make run that installs
+#   INSTALLED      installed files whose checksums the install record keeps
 #
 # The path owner is the owner of SRC_PATH, or of its nearest existing parent when
 # it does not exist yet. A kept source is built by that owner and installed by
 # root, so that owner is trusted with root. A kept source that already holds
 # INIT_DIR is not fetched again, so edits in it are built as they are; after the
 # repository version changes, the run stops until INIT_DIR is removed.
+#
+# A temporary build writes an install record. While the record names the same
+# repository and requested commit and the files in INSTALLED are unchanged, the
+# next run builds nothing and prints SOURCE_BUILD_UNCHANGED. Removing the record
+# builds again. A kept source is always built, and it removes the record.
 
 set -euo pipefail
 
@@ -77,12 +83,71 @@ function clone_source {
     fi
 }
 
+# Prints the commit that REF names in the repository. A short hash that names no
+# tag or branch is printed as it is and compared as a prefix.
+function wanted_commit {
+    local listing
+    if [[ "${REF}" =~ ^[0-9a-f]{40}$ ]]; then
+        printf '%s\n' "${REF}"
+        return 0
+    fi
+    if [[ -z "${REF}" ]]; then
+        listing="$(git ls-remote "${REPO}" HEAD)"
+    else
+        listing="$(git ls-remote "${REPO}" "refs/tags/${REF}^{}" "refs/tags/${REF}" "refs/heads/${REF}")"
+    fi
+    if [[ -n "${listing}" ]]; then
+        awk -v peeled="refs/tags/${REF}^{}" -v tag="refs/tags/${REF}" \
+            '$2 == peeled { p = $1 } $2 == tag { t = $1 } { any = $1 }
+             END { if (p != "") print p; else if (t != "") print t; else print any }' <<< "${listing}"
+    elif [[ "${REF}" =~ ^[0-9a-f]{7,39}$ ]]; then
+        printf '%s\n' "${REF}"
+    fi
+}
+
+function up_to_date {
+    local repo commit wanted file
+    local manifest=/etc/iocrunner-bake.manifest
+    [[ -f "${install_record}" ]] || return 1
+    if [[ -f "${manifest}" ]]; then
+        grep -q "^app_${APP} " "${manifest}" || return 1
+    fi
+    repo="$(sed -n 's/^repo=//p' "${install_record}")"
+    commit="$(sed -n 's/^commit=//p' "${install_record}")"
+    [[ "${repo}" == "${REPO}" ]] || return 1
+    wanted="$(wanted_commit)"
+    [[ -n "${wanted}" && "${commit}" == "${wanted}"* ]] || return 1
+    for file in ${INSTALLED}; do
+        grep -qxF -- "file=$(sha256sum -- "${file}" 2>/dev/null)" "${install_record}" || return 1
+    done
+}
+
+function write_install_record {
+    local file tmp
+    install -d -m 0755 "${install_record%/*}"
+    tmp="$(mktemp "${install_record}.XXXXXX")"
+    {
+        printf 'repo=%s\n' "${REPO}"
+        printf 'commit=%s\n' "$(git -C "${src}" rev-parse HEAD)"
+        for file in ${INSTALLED}; do
+            printf 'file=%s\n' "$(sha256sum -- "${file}")"
+        done
+    } > "${tmp}"
+    chmod 0644 "${tmp}"
+    mv -f -- "${tmp}" "${install_record}"
+}
+
 # bash reads this script from standard input, so the work runs inside a function
 # with standard input closed: a recipe that prompts must not consume the script.
 function main {
     owner=root
     record_env=()
+    install_record="/usr/local/share/source-build/${APP}"
     if [[ -z "${SRC_PATH}" ]]; then
+        if up_to_date; then
+            printf 'SOURCE_BUILD_UNCHANGED\n'
+            return 0
+        fi
         workspace="$(mktemp -d "/tmp/${APP}-build.XXXXXX")"
         trap 'rm -rf -- "${workspace}"' EXIT
         trap 'exit 1' HUP INT TERM
@@ -132,6 +197,9 @@ function main {
         fi
     fi
 
+    # No record describes the installed files until this build has finished.
+    rm -f -- "${install_record}"
+
     cd "${src}"
     if [[ "${#targets[@]}" -eq 0 ]]; then
         as_owner make
@@ -145,6 +213,9 @@ function main {
     fi
     read -r -a install_args <<< "${INSTALL_ARGS}"
     env "${record_env[@]}" make "${install_args[@]}"
+    if [[ -z "${SRC_PATH}" ]]; then
+        write_install_record
+    fi
 }
 
 main </dev/null

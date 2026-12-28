@@ -4,9 +4,10 @@
   ansible.builtin.raw: |
     set -e
     env APP=con REPO="{{ repo_con }}" REF="{{ con_version }}" \
-      SRC_PATH="{{ path_con_src }}" INIT_DIR="" SRC_NAME=con \
+      SRC_PATH="{{ path_con_src }}" INSTALLED="{{ path_con_bin }}" INIT_DIR="" SRC_NAME=con \
       BUILD_TARGETS="" INSTALL_ARGS="install DESTDIR=/usr/local" /bin/bash -s << 'SOURCE_BUILD_EOF'
     {{ lookup('ansible.builtin.file', role_path + '/../common/files/source-build.bash') }}
     SOURCE_BUILD_EOF
     test -x "{{ path_con_bin }}"
-  changed_when: false
+  register: con_build
+  changed_when: "'SOURCE_BUILD_UNCHANGED' not in con_build.stdout | default('')"

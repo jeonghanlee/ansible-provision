@@ -217,6 +217,12 @@ raw shell (root) streams roles/common/files/source-build.bash:
       variables; a proxied host needs the proxy in system settings
       (the proxy operator)
   installed binary confirmed with test -x
+  install record /usr/local/share/source-build/<tool> (repository, commit,
+    checksums), written by a temporary build: while it matches the requested
+    commit and the main program of the tool (conserver: conserver and
+    console), the run builds nothing and reports ok; otherwise it builds and
+    reports changed; remove the record to build again; a kept source is
+    always built
 ```
 
 ### EPICS Release Query

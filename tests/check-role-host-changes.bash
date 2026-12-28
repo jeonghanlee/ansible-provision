@@ -32,6 +32,10 @@ declare -gr TARGET="/home/nfs/simulation/vmadmin/gitsrc"
 
 # Mutation id, file, search text, replacement, expected failing checks.
 declare -gar MUTATIONS=(
+    'always-build|roles/common/files/source-build.bash|if up_to_date; then|if false; then|U1'
+    'any-commit|roles/common/files/source-build.bash|[[ -n "${wanted}" && "${commit}" == "${wanted}"* ]] \|\| return 1|true|U2 U4'
+    'any-file|roles/common/files/source-build.bash|"${install_record}" \|\| return 1\n    done|"${install_record}" \|\| true\n    done|U3'
+    'keep-record|roles/common/files/source-build.bash|    rm -f -- "${install_record}"|    true|U5'
     'ignored-step|roles/common/files/source-build.bash|as_owner make\n    else|as_owner make \|\| true\n    else|B4'
     'fixed-path|roles/common/files/source-build.bash|src="${workspace}/${SRC_NAME}"|src="/tmp/${APP}"; rm -rf "${src}"|B1 B2'
     'link-guard|roles/nfs_sim/tasks/main.yml|    if [ -e "$link" ] && [ ! -L "$link" ]; then|    if false; then|N4'
@@ -135,7 +139,9 @@ function prepare_host {
     make_repo "${host}" broken 'all:\n\t@false\ninstall:\n\t@true\n'
     make_repo "${host}" plain 'all:\n\t@true\ninstall:\n\t@install -m 0755 /bin/true ${DESTDIR}/bin/con\n'
     make_repo "${host}" upstream 'init:\n\t@mkdir -p conserver-src && echo fetched > conserver-src/file\nconf:\n\t@true\nbuild:\n\t@id -un > built-by\ninstall:\n\t@id -un > /srv/installed-by && touch installed\n\t@install -m 0755 /bin/true /usr/local/sbin/conserver\n\t@install -m 0755 /bin/true /usr/local/bin/console\n'
-    in_host "${host}" 'for r in plain upstream; do git config --system --add safe.directory /srv/$r; \
+    make_repo "${host}" counted 'all:\n\t@echo built >> /srv/builds\ninstall:\n\t@install -m 0755 /bin/true ${DESTDIR}/bin/con\n'
+    in_host "${host}" 'cd /srv/counted && git tag v1 && : > /srv/builds && chmod 0666 /srv/builds'
+    in_host "${host}" 'for r in plain upstream counted; do git config --system --add safe.directory /srv/$r; \
         git config --system --add safe.directory /srv/$r/.git; done'
     play "${host}" provenance
     succeeded || die "provenance setup failed on ${host}"
@@ -202,6 +208,42 @@ function kept_cases {
     play "${host}" con "${kept_con[@]}" -e con_version=v2
     check K8 "requested version is checked out in a kept source" "${host}" eval \
         'succeeded && in_host '"${host}"' "grep -qx next ${con_src}/VERSION"'
+}
+
+# The number of builds the counted fixture has run.
+function builds {
+    in_host "$1" 'test -f /srv/builds && wc -l < /srv/builds || echo 0'
+}
+
+function record_cases {
+    local host="$1" n
+    local -a counted=(-e repo_con=file:///srv/counted)
+
+    play "${host}" con "${counted[@]}"
+    n="$(builds "${host}")"
+    n="$(builds "${host}")"
+    play "${host}" con "${counted[@]}"
+    check U1 "same version builds nothing and reports ok" "${host}" eval \
+        'succeeded && [[ ${PLAY_OUT} == *"changed=0"* && "$(builds '"${host}"')" == '"${n}"' ]]'
+    new_version "${host}" counted
+    n="$(builds "${host}")"
+    play "${host}" con "${counted[@]}"
+    check U4 "new commit on the default branch is built" "${host}" eval \
+        'succeeded && [[ ${PLAY_OUT} == *"changed=1"* && "$(builds '"${host}"')" == '"$((n + 1))"' ]]'
+    n="$(builds "${host}")"
+    play "${host}" con "${counted[@]}" -e con_version=v1
+    check U2 "another requested version is built" "${host}" eval \
+        'succeeded && [[ ${PLAY_OUT} == *"changed=1"* && "$(builds '"${host}"')" == '"$((n + 1))"' ]]'
+    in_host "${host}" 'echo damaged >> /usr/local/bin/con'
+    n="$(builds "${host}")"
+    play "${host}" con "${counted[@]}" -e con_version=v1
+    check U3 "changed installed file is built again" "${host}" eval \
+        'succeeded && [[ "$(builds '"${host}"')" == '"$((n + 1))"' ]]'
+    n="$(builds "${host}")"
+    play "${host}" con "${counted[@]}" -e path_con_src=/home/alice/gitsrc/counted
+    play "${host}" con "${counted[@]}" -e path_con_src=/home/alice/gitsrc/counted
+    check U5 "kept source is always built and leaves no record" "${host}" eval \
+        'succeeded && [[ "$(builds '"${host}"')" == '"$((n + 2))"' ]] && in_host '"${host}"' "test ! -e /usr/local/share/source-build/con"'
 }
 
 function link_cases {
@@ -275,6 +317,7 @@ function run_checks {
     for host in "${HOSTS[@]}"; do
         build_cases "${host}"
         kept_cases "${host}"
+        record_cases "${host}"
         link_cases "${host}"
         group_cases "${host}"
     done

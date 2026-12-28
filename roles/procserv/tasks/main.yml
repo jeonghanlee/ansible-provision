@@ -4,9 +4,10 @@
   ansible.builtin.raw: |
     set -e
     env APP=procserv REPO="{{ repo_procserv }}" REF="{{ procserv_version }}" \
-      SRC_PATH="{{ path_procserv_src }}" INIT_DIR=procServ-src SRC_NAME=procServ-env \
+      SRC_PATH="{{ path_procserv_src }}" INSTALLED="{{ path_procserv_bin }}" INIT_DIR=procServ-src SRC_NAME=procServ-env \
       BUILD_TARGETS="init conf build" INSTALL_ARGS="install" /bin/bash -s << 'SOURCE_BUILD_EOF'
     {{ lookup('ansible.builtin.file', role_path + '/../common/files/source-build.bash') }}
     SOURCE_BUILD_EOF
     test -x "{{ path_procserv_bin }}"
-  changed_when: false
+  register: procserv_build
+  changed_when: "'SOURCE_BUILD_UNCHANGED' not in procserv_build.stdout | default('')"
