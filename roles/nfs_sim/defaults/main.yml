@@ -14,6 +14,8 @@ nfs_sim_user_home:    "/home/{{ nfs_sim_user }}"
 nfs_sim_user_symlink: "{{ nfs_sim_user_home }}/gitsrc-nfs-sim"
 
 nfs_sim_export_options:  "rw,sync,root_squash,no_subtree_check,fsid=10"
+# A change rewrites /etc/fstab; a mounted share keeps the old options until it
+# is unmounted and this role runs again.
 nfs_sim_mount_options:   "rw,soft,_netdev"
 nfs_sim_export_dir_mode: "0750"
 nfs_sim_nfs_host:        "127.0.0.1"

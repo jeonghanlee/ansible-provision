@@ -6,6 +6,7 @@
 
 - name: Enable and start NFS server (Debian)
   ansible.builtin.raw: |
+    set -e
     systemctl enable nfs-kernel-server 2>/dev/null || true
     systemctl start nfs-kernel-server
   changed_when: false

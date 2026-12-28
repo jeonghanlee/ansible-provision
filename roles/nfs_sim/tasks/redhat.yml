@@ -6,12 +6,16 @@
 
 - name: Enable and start NFS server (RedHat)
   ansible.builtin.raw: |
-    systemctl enable nfs-server 2>/dev/null || true
+    set -e
+    systemctl enable nfs-server
     systemctl start nfs-server
   changed_when: false
 
 - name: Trust loopback in firewalld for self-export
   ansible.builtin.raw: |
-    firewall-cmd --permanent --zone=trusted --add-interface=lo 2>/dev/null || true
-    firewall-cmd --reload 2>/dev/null || true
+    set -e
+    if systemctl is-active --quiet firewalld; then
+      firewall-cmd --permanent --zone=trusted --add-interface=lo
+      firewall-cmd --reload
+    fi
   changed_when: false

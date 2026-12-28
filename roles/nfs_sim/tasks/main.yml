@@ -17,6 +17,7 @@
 
 - name: Create NFS export source directory
   ansible.builtin.raw: |
+    set -e
     mkdir -p {{ nfs_sim_export_dir }}
     chown {{ nfs_sim_user }}:{{ nfs_sim_group }} {{ nfs_sim_export_root }} {{ nfs_sim_export_dir }}
     chmod {{ nfs_sim_export_dir_mode }} {{ nfs_sim_export_root }} {{ nfs_sim_export_dir }}
@@ -24,6 +25,7 @@
 
 - name: Configure NFS export entry
   ansible.builtin.raw: |
+    set -e
     mkdir -p /etc/exports.d
     cat > /etc/exports.d/nfs_sim.exports << 'EOF'
     {{ nfs_sim_export_dir }} {{ nfs_sim_nfs_host }}({{ nfs_sim_export_options }})
@@ -37,8 +39,24 @@
 
 - name: Add NFS fstab entry
   ansible.builtin.raw: |
+    set -e
     line="{{ nfs_sim_nfs_host }}:{{ nfs_sim_export_dir }} {{ nfs_sim_mount_dir }} nfs {{ nfs_sim_mount_options }} 0 0"
-    grep -qF "$line" /etc/fstab || printf '%s\n' "$line" >> /etc/fstab
+    mount_dir="{{ nfs_sim_mount_dir }}"
+    entries="$(awk -v m="$mount_dir" '$1 !~ /^#/ && $2 == m' /etc/fstab)"
+    if [ "$entries" != "$line" ]; then
+      tmp="$(mktemp /etc/fstab.XXXXXX)"
+      check="$(mktemp /etc/fstab.XXXXXX)"
+      trap 'rm -f -- "$tmp" "$check"' EXIT
+      printf '%s\n' "$line" > "$check"
+      if ! findmnt --verify --tab-file "$check" >/dev/null 2>&1; then
+        printf 'error: invalid fstab line, /etc/fstab left untouched: %s\n' "$line" >&2
+        exit 1
+      fi
+      awk -v m="$mount_dir" '$1 ~ /^#/ || $2 != m' /etc/fstab > "$tmp"
+      printf '%s\n' "$line" >> "$tmp"
+      chmod 0644 "$tmp"
+      mv -f "$tmp" /etc/fstab
+    fi
     systemctl daemon-reload
   changed_when: false
 
