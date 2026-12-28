@@ -101,11 +101,72 @@
   changed_when: false
   check_mode: false
 
-- name: Enable firewalld with the EPICS ports (RedHat family)
+- name: Install and enable firewalld (RedHat family)
   ansible.builtin.raw: |
     set -e
     dnf install -y firewalld
     systemctl enable --now firewalld
+  when: epics_family_redhat.rc == 0
+  changed_when: false
+
+# Read-only and run in check mode too: it stops a port that is both opened and
+# removed before any port is opened or closed, and shows what the close task
+# would do.
+- name: Check the removed ports and report open ports (RedHat family)
+  ansible.builtin.raw: |
+    set -e
+    if ! firewall-cmd --state >/dev/null 2>&1; then
+      printf "firewalld is not running: nothing to report\n"
+      exit 0
+    fi
+    default_zone="$(firewall-cmd --get-default-zone)"
+    ca_zone="{{ epics_ca_zone }}"; ca_zone="${ca_zone:-$default_zone}"
+    pva_zone="{{ epics_pva_zone }}"; pva_zone="${pva_zone:-$default_zone}"
+    wanted=" "
+    for port in {% for p in epics_ca_ports_tcp %}{{ p }}/tcp {% endfor %}{% for p in epics_ca_ports_udp %}{{ p }}/udp {% endfor %}; do
+      wanted="$wanted$ca_zone:$port "
+    done
+    for port in {% for p in epics_pva_ports_tcp %}{{ p }}/tcp {% endfor %}{% for p in epics_pva_ports_udp %}{{ p }}/udp {% endfor %}; do
+      wanted="$wanted$pva_zone:$port "
+    done
+    removed=" "
+    zones="$ca_zone $pva_zone"
+    for entry in {% for r in epics_ports_removed %}{{ (r.zone | default('') ~ ':' ~ r.port) | quote }} {% endfor %}; do
+      zone="${entry%%:*}"; zone="${zone:-$default_zone}"; port="${entry#*:}"
+      printf "%s\n" "$port" | grep -Eq "^[0-9]+(-[0-9]+)?/(tcp|udp)$" \
+        || { printf "error: not a port/protocol entry: %s\n" "$port" >&2; exit 1; }
+      firewall-cmd --permanent --get-zones | tr " " "\n" | grep -qxF "$zone" \
+        || { printf "error: firewalld zone does not exist: %s\n" "$zone" >&2; exit 1; }
+      case "$wanted" in
+        *" $zone:$port "*) printf "error: port both opened and removed: %s %s\n" "$zone" "$port" >&2; exit 1 ;;
+      esac
+      removed="$removed$zone:$port "
+      zones="$zones $zone"
+    done
+    for zone in $(printf "%s\n" $zones | sort -u); do
+      for port in $(firewall-cmd --permanent --zone="$zone" --list-ports); do
+        case "$removed" in
+          *" $zone:$port "*) printf "to close: %s %s\n" "$zone" "$port"; continue ;;
+        esac
+        case "$wanted" in
+          *" $zone:$port "*) ;;
+          *) printf "open and not listed, kept: %s %s\n" "$zone" "$port" ;;
+        esac
+      done
+    done
+  register: epics_port_report
+  when: epics_family_redhat.rc == 0
+  changed_when: false
+  check_mode: false
+
+- name: Show the open port report
+  ansible.builtin.debug:
+    var: epics_port_report.stdout_lines
+  when: epics_family_redhat.rc == 0
+
+- name: Open the EPICS ports (RedHat family)
+  ansible.builtin.raw: |
+    set -e
     ca_zone="{{ epics_ca_zone }}"; ca_opt=""; if [ -n "${ca_zone}" ]; then ca_opt="--zone=${ca_zone}"; fi
     pva_zone="{{ epics_pva_zone }}"; pva_opt=""; if [ -n "${pva_zone}" ]; then pva_opt="--zone=${pva_zone}"; fi
     for z in "${ca_zone}" "${pva_zone}"; do
@@ -123,3 +184,25 @@
     firewall-cmd --reload
   when: epics_family_redhat.rc == 0
   changed_when: false
+
+- name: Close the removed ports (RedHat family)
+  ansible.builtin.raw: |
+    set -e
+    default_zone="$(firewall-cmd --get-default-zone)"
+    state=unchanged
+    for entry in {% for r in epics_ports_removed %}{{ (r.zone | default('') ~ ':' ~ r.port) | quote }} {% endfor %}; do
+      zone="${entry%%:*}"; zone="${zone:-$default_zone}"; port="${entry#*:}"
+      if firewall-cmd --permanent --zone="$zone" --query-port="$port" >/dev/null; then
+        firewall-cmd --permanent --zone="$zone" --remove-port="$port" >/dev/null
+        state=changed
+      fi
+    done
+    if [ "$state" = changed ]; then
+      firewall-cmd --reload >/dev/null
+    fi
+    printf "%s\n" "$state"
+  register: epics_ports_closed
+  when:
+    - epics_family_redhat.rc == 0
+    - epics_ports_removed | length > 0
+  changed_when: "epics_ports_closed.stdout | default('') | trim == 'changed'"

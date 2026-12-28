@@ -519,6 +519,7 @@ group_vars or carry its own complete group_vars tree.
 | `repo_epics` / `epics_install_group` | Ansible / group_vars/all.yml (empty group leaves the install root owned by the IOC engineer) |
 | `epics_clone_mode` | Ansible / group_vars/all.yml (default `minimal` is a shallow single-OS checkout for a Docker or single-OS host; `full` on a production NFS server clones every OS tree under the pinned version) |
 | `epics_ca_zone` / `epics_pva_zone` | Ansible / group_vars/all.yml (empty opens the EPICS ports in the default firewalld zone; a named zone must already exist and is never created by the role) |
+| `epics_ports_removed` | Ansible / group_vars or `-e` (the default in `roles/epics/defaults/main.yml` closes 5065/tcp in the default zone and 5076/tcp in the PVA zone, and a site value replaces that list; each entry is `{zone, port}`, the port written as `5065/tcp` and an empty zone being the default zone; only listed ports are closed, other open ports in those zones are reported and kept, and a port that is also opened stops the run before any port is opened or closed, firewalld being installed and enabled by then; ports opened through a firewalld service are not affected) |
 | `runtime_python_alts` | Ansible / group_vars per OS (RedHat family; `name -> path` pairs set via alternatives, each applied only where its group exists; `rocky8.yml` adds `python3` -> `/usr/bin/python3.9`) |
 
 **Identity invariant** (must hold; only partially derived): the SSH

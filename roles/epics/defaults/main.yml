@@ -34,3 +34,13 @@ epics_pva_ports_udp: ["5075", "5076"]
 # other site values here: a group_vars overlay or an extra-vars file (-e @).
 epics_ca_zone:  ""
 epics_pva_zone: ""
+
+# Ports to close, each {zone, port}; an empty zone is the default zone. Only
+# listed ports are closed. A port that a firewalld service opens is not
+# affected.
+# 5065/tcp and 5076/tcp are not EPICS ports. Earlier versions of this role
+# opened 5065/tcp in the default zone; 5076/tcp is closed in the PVA zone in case
+# it was opened by hand. A site that sets this list replaces it.
+epics_ports_removed:
+  - { zone: "", port: "5065/tcp" }
+  - { zone: "{{ epics_pva_zone }}", port: "5076/tcp" }
