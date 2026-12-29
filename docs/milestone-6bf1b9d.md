@@ -3,7 +3,7 @@
 ## Scope
 
 This document owns the remaining deliverables for ansible-provision on master.
-All surviving work is assigned to the Milestone section. Each detail states the
+Assigned work is in the Milestone section and unassigned work in the Backlog. Each detail states the
 result still needed, the available evidence and the condition for completion.
 Completed and retired work is available through the prior-state commit in History.
 
@@ -17,9 +17,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/ansible-provision, GitHub milestone Backlog
 
-Next session entry point: All 7 milestones in this register are Complete and no milestone is Ready. M3's accepted release-selection/provenance scope has T1-T6, compatible-consumer G4 and implementation landings recorded below; original failures and the stated Python/source-activation/standalone-fixture limits remain preserved. Read the applicable completed detail before proposing further work. New implementation, verification or reopening requires the owner's direction. Formal review-session administration and any separately authorized Git publication follow their own closure records; they do not create another product task here.
+Next session entry point: draft the M8 plan in `docs/milestone-6bf1b9d.md`, starting with the component that sets the IOC save path. M1-M7 are Complete. M3's accepted release-selection/provenance scope has T1-T6, compatible-consumer G4 and implementation landings recorded below; original failures and the stated Python/source-activation/standalone-fixture limits remain preserved. Read the applicable completed detail before proposing further work. New implementation, verification or reopening requires the owner's direction. Formal review-session administration and any separately authorized Git publication follow their own closure records; they do not create another product task here.
 
-Remaining work: 0 of 7 milestones. Status tally: 7 Complete. All four external gates are Complete; G2 is retired under D9. Backlog contains no unassigned work, and no milestone is Ready. M1, M2 and M4–M7 retain their completed evidence. M3's four completion criteria are satisfied by the recorded original T1-T6 results, G4 and immutable implementation landings. Original failed/incomplete observations, consumed exceptions, retained resources and explicit limitations remain part of the completed evidence; no additional functional execution is implied.
+Remaining work: 1 of 8 milestones. Status tally: 7 Complete, 1 Not started. All four external gates are Complete; G2 is retired under D9. Backlog holds M9 and M10, both Open, and M8 is Ready. M1, M2 and M4–M7 retain their completed evidence. M3's four completion criteria are satisfied by the recorded original T1-T6 results, G4 and immutable implementation landings. Original failed/incomplete observations, consumed exceptions, retained resources and explicit limitations remain part of the completed evidence; no additional functional execution is implied.
 
 Accepted ETL scheduler, journal recording and buffer functionality remains
 supported by its recorded evidence. The completed tooling work retains its
@@ -39,6 +39,7 @@ their recorded unknown or Incomplete outcomes.
 | Tools | M5 | Verify collection during source-store deletion | Milestone | Complete | No | D4, D7 | Actual deletion overlaps collection, native sizes and status are preserved, and retained-output evaluation agrees; [detail](#m5---verify-collection-during-source-store-deletion) |
 | Tools | M6 | Verify accumulation, restart and live measurement overlap | Milestone | Complete | No | D1, D4 | Remaining real measurement regressions have process-bound inputs, observed request intervals and native outcomes; [detail](#m6---verify-accumulation-restart-and-live-measurement-overlap) |
 | Tools | M7 | Reconcile ETL tooling evidence and close the consolidated issue | Milestone | Complete | No | M4, M5, M6, D1, D4, D5, D6 | Every surviving #54 criterion has evidence or a dated disposition, published content agrees, and closure is verified; [detail](#m7---reconcile-etl-tooling-evidence-and-close-the-consolidated-issue) |
+| Provisioning | M8 | Provide the default IOC autosave directory | Milestone | Not started | Yes | | An IOC server has /opt/epics-autosave as the default autosave location, and entries created by an IOC keep its group and permissions; [detail](#m8---provide-the-default-ioc-autosave-directory) |
 | Gate | G1 | Confirm the delivered middleware baseline and fresh verification environment | External gate | Complete | No | | Merged baseline identities and fresh Rocky 8.10/Debian 13 guest provisionability, private inventories and actual requester preflight are verified; [detail](#g1---confirm-the-delivered-middleware-baseline-and-fresh-verification-environment) |
 | Gate | G2 | Prepare and approve the existing server | External gate | Complete | No | D9 | Retired on 2026-12-03: the dedicated VM replaces the existing-server target; neither former condition is claimed verified; [detail](#g2---prepare-and-approve-the-existing-server) |
 | Gate | G3 | Provide immutable Archiver distribution install inputs | External gate | Complete | No | D8 | The selected private native package has a verified archive identity, all four WAR hashes, source provenance and matching runtime installation contract; [detail](#g3---provide-immutable-archiver-distribution-install-inputs) |
@@ -2454,16 +2455,208 @@ evidence satisfy the G4 criteria. The session README indexes the authorization
 and reader report; the cloud owner retains its own source and Git authority.
 M3 producer verification, producer landing and native T6 remain separate.
 
+#### M8 - Provide the default IOC autosave directory
+
+Origin: 6bf1b9d / M8
+Identity History: none
+GitHub Issue: none
+Status: Not started
+
+##### Summary
+
+An IOC server provides `/opt/epics-autosave` as the default autosave location
+of an EPICS IOC. The owner stated this requirement on 2026-12-10. The
+`iocrunner` role creates `/opt/epics-iocs` and does not create this directory.
+
+##### Scope
+
+The directory on an IOC server, its use as the default autosave location, and
+the group and permissions of the entries an IOC creates under it.
+
+Out of scope: edits to repositories owned by other sessions.
+
+##### Completion Criteria
+
+- `/opt/epics-autosave` has the same ownership and permissions as
+  `/opt/epics-iocs`: `root:ioc` 2775, default ACL `g:ioc:rwx` and `o::r-x`.
+- It is the default autosave location of an EPICS IOC.
+- Directories and files an IOC creates under it keep the same group and
+  permissions.
+
+##### Dependencies And Decisions
+
+- none
+- Not decided: which component sets the IOC save path (the role, ioc-runner or
+  the IOC startup script).
+
+##### Implementation Plan
+
+Plan Status: draft
+Plan Acceptance: none
+Implementation Authorization: none
+Superseded Plan Artifacts: none
+
+1. Select the component that sets the default save path.
+2. Create the directory with its ownership, mode and default ACL in the role.
+3. Apply the default save path in the selected component.
+4. Verify with a real IOC that writes autosave files.
+
+##### Test Plan
+
+| Label | Layer | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Provisioning | Apply the role and read the owner, mode and ACL of the directory | Fresh guest | Values equal those of `/opt/epics-iocs` |
+| T2 | Runtime | Start a system-mode IOC with no explicit save path | Fresh guest | Autosave files appear under `/opt/epics-autosave` |
+| T3 | Permissions | Read the directories and files the IOC created, including after a rewrite | Fresh guest | Group `ioc` is kept and the group can write them |
+
+##### Verification Results
+
+| Label | Observed At | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | Not run | Fresh guest | Pending | none |
+| T2 | Not run | Fresh guest | Pending | none |
+| T3 | Not run | Fresh guest | Pending | none |
+
+##### Closure Evidence
+
+- none
+
 ## Backlog
 
 ### Work
 
 | Group | ID | Work unit | Type | Status | Ready | Deps | Done when / Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| Provisioning | M9 | Add the TFTP server role from atftp-env | Milestone | Open | No | | Owner decides consumption, the raw-only exception and the hosts; [detail](#m9---add-the-tftp-server-role-from-atftp-env) |
+| Provisioning | M10 | Close two privileged configuration gaps | Milestone | Open | No | | Owner sets its priority; [detail](#m10---close-two-privileged-configuration-gaps) |
 
 ### Backlog Details
 
-No unassigned work.
+#### M9 - Add the TFTP server role from atftp-env
+
+Origin: 6bf1b9d / M9
+Identity History: none
+GitHub Issue: none
+Status: Open
+
+##### Summary
+
+A TFTP server host is provisioned from this repository through the Ansible role
+that atftp-env publishes. At commit `254a628` of
+https://github.com/jeonghanlee/atftp-env the role is in `ansible/roles/atftp`.
+It installs with `dnf`, runs the `make install` rule of atftp-env, which
+enables the socket and leaves it stopped, requires a running firewalld, and has
+check-mode paths. It takes `TFTPD_CLIENT_NETWORKS`,
+`TFTPD_FIREWALL_ZONE` and `TFTPD_CLIENT_NETWORKS_REMOVED`.
+
+##### Scope
+
+A playbook and Make target here that run the atftp-env role at a pinned commit,
+passed as `atftp_repo_version`, with the Python interpreter the role needs.
+
+Out of scope: edits to the role or to atftp-env (atftp-env is the single writer of the role); starting the service; Debian hosts.
+
+##### Completion Criteria
+
+- The role runs from this repository at a pinned commit.
+- A check-mode run and an apply succeed on a Rocky host, and a second apply succeeds with the firewall rules and the enabled socket unchanged. The role reports its build and install steps as changed on every apply.
+- The socket is enabled and not started by the run.
+
+##### Dependencies And Decisions
+
+- Not decided: how this repository consumes the role. Proposed: a checkout at a pinned commit, fetched by Make and added to `roles_path`.
+- Not decided: whether the raw-only rule of `docs/RAW_STYLE.md` and `docs/ARCHITECTURE.md` gets an exception for this role on live hosts.
+- Not decided: which hosts run it and where their values are set; the role stops before any change while `TFTPD_CLIENT_NETWORKS` or `TFTPD_FIREWALL_ZONE` is empty. Proposed: no species includes it, the owner names the hosts, and a small step installs only the `python39` package on Rocky 8.
+- To confirm at the pinned commit: the minimum Python version on the target.
+
+##### Implementation Plan
+
+Plan Status: draft
+Plan Acceptance: none
+Implementation Authorization: none
+Superseded Plan Artifacts: none
+
+1. Settle the three undecided points.
+2. Add the pinned fetch and the playbook and Make target.
+3. Verify on a fresh guest.
+
+##### Test Plan
+
+| Label | Layer | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Provisioning | Run the Make target in check mode with firewalld active, `python39` installed, and `TFTPD_CLIENT_NETWORKS` and `TFTPD_FIREWALL_ZONE` set | Fresh Rocky guest | No change is made and the planned steps are reported |
+| T2 | Provisioning | Apply the Make target twice with the T1 preparation | Fresh Rocky guest | Both runs succeed, the second keeps the firewall rules, and the socket is enabled and not started |
+
+##### Verification Results
+
+| Label | Observed At | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | Not run | Fresh Rocky guest | Pending | none |
+| T2 | Not run | Fresh Rocky guest | Pending | none |
+
+##### Closure Evidence
+
+- none
+
+#### M10 - Close two privileged configuration gaps
+
+Origin: 6bf1b9d / M10
+Identity History: none
+GitHub Issue: none
+Status: Open
+
+##### Summary
+
+Two provisioning tasks fall short of their failure and write rules. The
+sudoers drop-in of `roles/common/tasks/redhat.yml` builds with `mktemp` and
+places the file with `install`, while rule 6 of `docs/RAW_STYLE.md` asks for a
+temporary file in the same directory, validation and `mv -f`. The task "Select
+the RT kernel as boot default" of `roles/ethercat` pipes its command group to
+`tee` without `pipefail`, so a failed step is reported as success.
+
+##### Scope
+
+The write sequence of that sudoers task and the failure status of that ethercat task.
+
+Out of scope: other tasks of the two roles.
+
+##### Completion Criteria
+
+- The sudoers drop-in is replaced by a validated rename within its directory, and a rejected file leaves the target unchanged.
+- A failing command in the boot selection task fails the task, and the log is still written.
+
+##### Dependencies And Decisions
+
+- none
+
+##### Implementation Plan
+
+Plan Status: draft
+Plan Acceptance: none
+Implementation Authorization: none
+Superseded Plan Artifacts: none
+
+1. Build the drop-in under a name that sudo ignores in the same directory, validate it, set mode and owner, then `mv -f`.
+2. Keep the exit status of the command group through `tee`.
+3. Verify each change on the real task.
+
+##### Test Plan
+
+| Label | Layer | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Provisioning | Apply the common role twice, then once from a scratch copy of the repository whose `desired` line in that task holds content that `visudo` rejects | Fresh RHEL-family guest | Changed, then unchanged; the rejected content leaves the target as it was |
+| T2 | Failure path | Run the boot selection task with `ethercat_grub_cfg` set to a missing file | Debian guest | The task fails and the log holds the output |
+
+##### Verification Results
+
+| Label | Observed At | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | Not run | Fresh RHEL-family guest | Pending | none |
+| T2 | Not run | Debian guest | Pending | none |
+
+##### Closure Evidence
+
+- none
 
 ## History
 
